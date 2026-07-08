@@ -1,0 +1,50 @@
+[
+  {
+    "ground_truth_id": "OUTAGE_001",
+    "type": "issuer_processor_outage",
+    "window": {
+      "start": "2026-06-08 09:00:00",
+      "end": "2026-06-08 14:00:00"
+    },
+    "status": "detected",
+    "matched_incident_id": "I-001",
+    "matched_incident_title": "Issuer / Processor Outage \u2014 Broad Technical Decline Spike",
+    "note": "Incident I-001 \u2014 severity=high, 108 segments affected across ['AE', 'GB', 'IN', 'SA', 'SG', 'US'] / mccs=['4511', '5411', '5732', '5812', '5967', '7995'] / channels=['ecom', 'pos']. 230 segment-level anomaly records in anomalies.json."
+  },
+  {
+    "ground_truth_id": "FRAUD_001",
+    "type": "card_testing_fraud_attack",
+    "window": {
+      "start": "2026-06-15 00:00:00",
+      "end": "2026-06-16 23:00:00"
+    },
+    "status": "detected",
+    "matched_incident_id": "I-002",
+    "matched_incident_title": "Card-Testing Fraud Attack \u2014 MCC 5967 ecom non-3DS",
+    "note": "Incident I-002 \u2014 severity=high, 6 segments affected across ['AE', 'GB', 'IN', 'SA', 'SG', 'US'] / mccs=['5967'] / channels=['ecom']. 32 segment-level anomaly records in anomalies.json."
+  },
+  {
+    "ground_truth_id": "THREEDS_001",
+    "type": "three_ds_acs_failure",
+    "window": {
+      "start": "2026-06-20 08:00:00",
+      "end": "2026-06-20 23:00:00"
+    },
+    "status": "detected",
+    "matched_incident_id": "I-004",
+    "matched_incident_title": "3DS / ACS Failure \u2014 Singapore ecom 3DS",
+    "note": "Incident I-004 \u2014 severity=high, 6 segments affected across ['SG'] / mccs=['4511', '5411', '5732', '5812', '5967', '7995'] / channels=['ecom']. 23 segment-level anomaly records in anomalies.json."
+  },
+  {
+    "ground_truth_id": "PROMO_001",
+    "type": "benign_promo_spike",
+    "window": {
+      "start": "2026-06-12 10:00:00",
+      "end": "2026-06-12 20:00:00"
+    },
+    "status": "suppressed_or_low_severity",
+    "matched_incident_id": "I-003",
+    "matched_incident_title": "Benign Volume Spike \u2014 MCC 5411 Grocery AE [false-positive trap]",
+    "note": "Promo window grouped as 'benign_volume_spike' incident at investigate severity. No high/medium rate anomaly raised \u2014 false-positive correctly suppressed."
+  }
+]

@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.env
+data/*.parquet
+.claude/
+context/
+CLAUDE.md
+PRD.md
+PROGRESS.md

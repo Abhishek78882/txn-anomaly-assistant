@@ -1,0 +1,854 @@
+[
+  {
+    "incident_id": "I-001",
+    "candidate_cause_flag": "issuer_processor_outage",
+    "title": "Issuer / Processor Outage \u2014 Broad Technical Decline Spike",
+    "window": {
+      "start": "2026-06-08 09:00:00",
+      "end": "2026-06-08 14:00:00"
+    },
+    "severity": "high",
+    "status": "detected",
+    "metrics_involved": [
+      "approval_rate",
+      "technical_decline_rate"
+    ],
+    "affected_segment_count": 108,
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "summary_stats": {
+      "observed": {
+        "approval_rate": 0.388222,
+        "technical_decline_rate": 0.519463
+      },
+      "expected": {
+        "approval_rate": 0.861495,
+        "technical_decline_rate": 0.016985
+      },
+      "deviation": {
+        "approval_rate": {
+          "abs": -0.473273,
+          "pct": -54.94
+        },
+        "technical_decline_rate": {
+          "abs": 0.502478,
+          "pct": 2958.3
+        }
+      }
+    },
+    "top_contributors": {
+      "decline_codes": {
+        "91": {
+          "count": 41738,
+          "share": 0.549
+        },
+        "96": {
+          "count": 22784,
+          "share": 0.3
+        },
+        "05": {
+          "count": 7568,
+          "share": 0.1
+        },
+        "14": {
+          "count": 3912,
+          "share": 0.051
+        }
+      }
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0005-TD",
+      "ANOM-0012-TD",
+      "ANOM-0021-TD",
+      "ANOM-0042-TD",
+      "ANOM-0043-TD",
+      "ANOM-0049-TD",
+      "ANOM-0050-TD",
+      "ANOM-0057-TD",
+      "ANOM-0059-AR",
+      "ANOM-0061-TD",
+      "ANOM-0065-TD",
+      "ANOM-0066-TD",
+      "ANOM-0069-TD",
+      "ANOM-0070-TD",
+      "ANOM-0073-AR",
+      "ANOM-0083-AR",
+      "ANOM-0084-AR",
+      "ANOM-0087-AR",
+      "ANOM-0090-AR",
+      "ANOM-0098-TD",
+      "ANOM-0099-AR",
+      "ANOM-0100-AR",
+      "ANOM-0110-TD",
+      "ANOM-0111-TD",
+      "ANOM-0113-AR",
+      "ANOM-0117-TD",
+      "ANOM-0120-TD",
+      "ANOM-0128-TD",
+      "ANOM-0137-AR",
+      "ANOM-0141-TD",
+      "ANOM-0151-AR",
+      "ANOM-0162-AR",
+      "ANOM-0166-AR",
+      "ANOM-0173-AR",
+      "ANOM-0176-AR",
+      "ANOM-0191-AR",
+      "ANOM-0192-TD",
+      "ANOM-0193-AR",
+      "ANOM-0194-TD",
+      "ANOM-0195-AR",
+      "ANOM-0196-TD",
+      "ANOM-0197-AR",
+      "ANOM-0199-TD",
+      "ANOM-0200-AR",
+      "ANOM-0201-TD",
+      "ANOM-0202-AR",
+      "ANOM-0203-TD",
+      "ANOM-0204-AR",
+      "ANOM-0205-AR",
+      "ANOM-0206-AR",
+      "ANOM-0207-TD",
+      "ANOM-0208-AR",
+      "ANOM-0209-TD",
+      "ANOM-0210-AR",
+      "ANOM-0211-AR",
+      "ANOM-0212-TD",
+      "ANOM-0213-AR",
+      "ANOM-0214-TD",
+      "ANOM-0215-AR",
+      "ANOM-0216-TD",
+      "ANOM-0217-AR",
+      "ANOM-0218-AR",
+      "ANOM-0219-AR",
+      "ANOM-0220-TD",
+      "ANOM-0221-AR",
+      "ANOM-0222-TD",
+      "ANOM-0223-AR",
+      "ANOM-0224-TD",
+      "ANOM-0225-AR",
+      "ANOM-0226-AR",
+      "ANOM-0227-AR",
+      "ANOM-0228-TD",
+      "ANOM-0229-AR",
+      "ANOM-0230-TD",
+      "ANOM-0231-AR",
+      "ANOM-0232-TD",
+      "ANOM-0233-AR",
+      "ANOM-0234-TD",
+      "ANOM-0236-AR",
+      "ANOM-0237-TD",
+      "ANOM-0238-TD",
+      "ANOM-0242-AR",
+      "ANOM-0243-TD",
+      "ANOM-0244-AR",
+      "ANOM-0245-AR",
+      "ANOM-0246-TD",
+      "ANOM-0248-AR",
+      "ANOM-0249-TD",
+      "ANOM-0250-AR",
+      "ANOM-0251-TD",
+      "ANOM-0252-AR",
+      "ANOM-0253-TD",
+      "ANOM-0254-AR",
+      "ANOM-0255-TD",
+      "ANOM-0256-AR",
+      "ANOM-0257-TD",
+      "ANOM-0258-AR",
+      "ANOM-0259-TD",
+      "ANOM-0260-TD",
+      "ANOM-0261-AR",
+      "ANOM-0262-AR",
+      "ANOM-0263-TD",
+      "ANOM-0264-AR",
+      "ANOM-0265-TD",
+      "ANOM-0266-AR",
+      "ANOM-0267-TD",
+      "ANOM-0268-AR",
+      "ANOM-0269-TD",
+      "ANOM-0270-AR",
+      "ANOM-0271-TD",
+      "ANOM-0272-AR",
+      "ANOM-0273-TD",
+      "ANOM-0275-TD",
+      "ANOM-0276-AR",
+      "ANOM-0277-TD",
+      "ANOM-0278-AR",
+      "ANOM-0279-TD",
+      "ANOM-0280-AR",
+      "ANOM-0281-TD",
+      "ANOM-0282-AR",
+      "ANOM-0283-TD",
+      "ANOM-0284-TD",
+      "ANOM-0285-TD",
+      "ANOM-0286-AR",
+      "ANOM-0287-AR",
+      "ANOM-0288-TD",
+      "ANOM-0289-AR",
+      "ANOM-0290-TD",
+      "ANOM-0291-AR",
+      "ANOM-0292-TD",
+      "ANOM-0294-TD",
+      "ANOM-0295-AR",
+      "ANOM-0296-TD",
+      "ANOM-0297-AR",
+      "ANOM-0298-TD",
+      "ANOM-0299-AR",
+      "ANOM-0300-TD",
+      "ANOM-0301-AR",
+      "ANOM-0302-TD",
+      "ANOM-0305-TD",
+      "ANOM-0306-TD",
+      "ANOM-0308-AR",
+      "ANOM-0309-TD",
+      "ANOM-0310-AR",
+      "ANOM-0311-TD",
+      "ANOM-0312-AR",
+      "ANOM-0313-TD",
+      "ANOM-0314-AR",
+      "ANOM-0316-TD",
+      "ANOM-0317-AR",
+      "ANOM-0318-TD",
+      "ANOM-0319-AR",
+      "ANOM-0320-TD",
+      "ANOM-0321-AR",
+      "ANOM-0322-TD",
+      "ANOM-0323-AR",
+      "ANOM-0324-TD",
+      "ANOM-0325-AR",
+      "ANOM-0326-TD",
+      "ANOM-0327-AR",
+      "ANOM-0328-TD",
+      "ANOM-0329-AR",
+      "ANOM-0330-TD",
+      "ANOM-0331-AR",
+      "ANOM-0332-TD",
+      "ANOM-0333-AR",
+      "ANOM-0334-TD",
+      "ANOM-0335-AR",
+      "ANOM-0336-TD",
+      "ANOM-0337-AR",
+      "ANOM-0338-TD",
+      "ANOM-0339-AR",
+      "ANOM-0341-TD",
+      "ANOM-0342-TD",
+      "ANOM-0345-AR",
+      "ANOM-0346-TD",
+      "ANOM-0347-AR",
+      "ANOM-0349-TD",
+      "ANOM-0350-AR",
+      "ANOM-0353-TD",
+      "ANOM-0354-AR",
+      "ANOM-0355-TD",
+      "ANOM-0356-AR",
+      "ANOM-0357-AR",
+      "ANOM-0358-TD",
+      "ANOM-0359-AR",
+      "ANOM-0360-TD",
+      "ANOM-0361-AR",
+      "ANOM-0362-TD",
+      "ANOM-0363-AR",
+      "ANOM-0364-TD",
+      "ANOM-0365-AR",
+      "ANOM-0366-TD",
+      "ANOM-0367-AR",
+      "ANOM-0368-TD",
+      "ANOM-0369-AR",
+      "ANOM-0370-TD",
+      "ANOM-0371-AR",
+      "ANOM-0372-TD",
+      "ANOM-0373-AR",
+      "ANOM-0374-TD",
+      "ANOM-0375-AR",
+      "ANOM-0376-TD",
+      "ANOM-0377-AR",
+      "ANOM-0378-TD",
+      "ANOM-0379-AR",
+      "ANOM-0380-TD",
+      "ANOM-0381-AR",
+      "ANOM-0382-TD",
+      "ANOM-0383-AR",
+      "ANOM-0384-AR",
+      "ANOM-0385-TD",
+      "ANOM-0386-AR",
+      "ANOM-0388-TD",
+      "ANOM-0389-AR",
+      "ANOM-0390-AR",
+      "ANOM-0391-TD",
+      "ANOM-0393-AR",
+      "ANOM-0394-AR",
+      "ANOM-0395-TD",
+      "ANOM-0396-TD",
+      "ANOM-0397-AR",
+      "ANOM-0398-AR",
+      "ANOM-0399-TD",
+      "ANOM-0400-TD",
+      "ANOM-0402-AR",
+      "ANOM-0403-AR",
+      "ANOM-0404-TD",
+      "ANOM-0405-TD",
+      "ANOM-0406-AR"
+    ],
+    "ground_truth_match": "OUTAGE_001"
+  },
+  {
+    "incident_id": "I-002",
+    "candidate_cause_flag": "card_testing_fraud_attack",
+    "title": "Card-Testing Fraud Attack \u2014 MCC 5967 ecom non-3DS",
+    "window": {
+      "start": "2026-06-15 00:00:00",
+      "end": "2026-06-16 23:00:00"
+    },
+    "severity": "high",
+    "status": "detected",
+    "metrics_involved": [
+      "fraud_rate_bps",
+      "risk_decline_rate",
+      "txn_count"
+    ],
+    "affected_segment_count": 6,
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "5967"
+      ],
+      "channels": [
+        "ecom"
+      ],
+      "auth_types": [
+        "non-3DS"
+      ]
+    },
+    "summary_stats": {
+      "observed": {
+        "fraud_rate_bps": 156.421201,
+        "risk_decline_rate": 0.507514,
+        "txn_count": 343.545062
+      },
+      "expected": {
+        "fraud_rate_bps": 63.024546,
+        "risk_decline_rate": 0.101388,
+        "txn_count": 85.913646
+      },
+      "deviation": {
+        "fraud_rate_bps": {
+          "abs": 93.396655,
+          "pct": 148.19
+        },
+        "risk_decline_rate": {
+          "abs": 0.406126,
+          "pct": 400.57
+        },
+        "txn_count": {
+          "abs": 257.631416,
+          "pct": 299.87
+        }
+      }
+    },
+    "top_contributors": {
+      "decline_codes": {
+        "59": {
+          "count": 58010,
+          "share": 0.402
+        },
+        "05": {
+          "count": 43259,
+          "share": 0.3
+        },
+        "14": {
+          "count": 28482,
+          "share": 0.198
+        },
+        "96": {
+          "count": 7357,
+          "share": 0.051
+        },
+        "91": {
+          "count": 7058,
+          "share": 0.049
+        }
+      }
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0072-RD",
+      "ANOM-0133-RD",
+      "ANOM-0134-RD",
+      "ANOM-0135-RD",
+      "ANOM-0145-RD",
+      "ANOM-0146-RD",
+      "ANOM-0147-RD",
+      "ANOM-0148-TC",
+      "ANOM-0149-TC",
+      "ANOM-0150-TC",
+      "ANOM-0156-RD",
+      "ANOM-0157-RD",
+      "ANOM-0158-RD",
+      "ANOM-0159-TC",
+      "ANOM-0160-TC",
+      "ANOM-0161-TC",
+      "ANOM-0164-RD",
+      "ANOM-0165-TC",
+      "ANOM-0170-TC",
+      "ANOM-0171-TC",
+      "ANOM-0172-TC",
+      "ANOM-0175-TC",
+      "ANOM-0179-RD",
+      "ANOM-0180-TC",
+      "ANOM-0181-FR",
+      "ANOM-0182-FR",
+      "ANOM-0183-FR",
+      "ANOM-0184-FR",
+      "ANOM-0185-FR",
+      "ANOM-0188-FR",
+      "ANOM-0189-FR",
+      "ANOM-0190-FR"
+    ],
+    "ground_truth_match": "FRAUD_001"
+  },
+  {
+    "incident_id": "I-003",
+    "candidate_cause_flag": "benign_volume_spike",
+    "title": "Benign Volume Spike \u2014 MCC 5411 Grocery AE [false-positive trap]",
+    "window": {
+      "start": "2026-06-12 10:00:00",
+      "end": "2026-06-12 20:00:00"
+    },
+    "severity": "investigate",
+    "status": "suppressed_or_low_severity",
+    "metrics_involved": [
+      "txn_count"
+    ],
+    "affected_segment_count": 3,
+    "affected_scope": {
+      "countries": [
+        "AE"
+      ],
+      "mccs": [
+        "5411"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "summary_stats": {
+      "observed": {
+        "txn_count": 156.17521
+      },
+      "expected": {
+        "txn_count": 62.078524
+      },
+      "deviation": {
+        "txn_count": {
+          "abs": 94.096685,
+          "pct": 151.58
+        }
+      }
+    },
+    "top_contributors": {
+      "decline_codes": {
+        "05": {
+          "count": 123,
+          "share": 0.359
+        },
+        "51": {
+          "count": 94,
+          "share": 0.274
+        },
+        "91": {
+          "count": 41,
+          "share": 0.12
+        },
+        "54": {
+          "count": 24,
+          "share": 0.07
+        },
+        "61": {
+          "count": 22,
+          "share": 0.064
+        }
+      }
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0014-TC",
+      "ANOM-0015-TC",
+      "ANOM-0016-TC",
+      "ANOM-0017-TC",
+      "ANOM-0018-TC",
+      "ANOM-0019-TC"
+    ],
+    "ground_truth_match": "PROMO_001"
+  },
+  {
+    "incident_id": "I-004",
+    "candidate_cause_flag": "three_ds_failure",
+    "title": "3DS / ACS Failure \u2014 Singapore ecom 3DS",
+    "window": {
+      "start": "2026-06-20 11:00:00",
+      "end": "2026-06-20 20:00:00"
+    },
+    "severity": "high",
+    "status": "detected",
+    "metrics_involved": [
+      "approval_rate",
+      "risk_decline_rate"
+    ],
+    "affected_segment_count": 6,
+    "affected_scope": {
+      "countries": [
+        "SG"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom"
+      ],
+      "auth_types": [
+        "3DS"
+      ]
+    },
+    "summary_stats": {
+      "observed": {
+        "approval_rate": 0.383226,
+        "risk_decline_rate": 0.515909
+      },
+      "expected": {
+        "approval_rate": 0.767601,
+        "risk_decline_rate": 0.112121
+      },
+      "deviation": {
+        "approval_rate": {
+          "abs": -0.384375,
+          "pct": -50.07
+        },
+        "risk_decline_rate": {
+          "abs": 0.403787,
+          "pct": 360.13
+        }
+      }
+    },
+    "top_contributors": {
+      "decline_codes": {
+        "65": {
+          "count": 231,
+          "share": 0.436
+        },
+        "05": {
+          "count": 155,
+          "share": 0.292
+        },
+        "91": {
+          "count": 87,
+          "share": 0.164
+        },
+        "59": {
+          "count": 57,
+          "share": 0.108
+        }
+      }
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0030-RD",
+      "ANOM-0031-RD",
+      "ANOM-0063-RD",
+      "ANOM-0064-RD",
+      "ANOM-0074-AR",
+      "ANOM-0075-AR",
+      "ANOM-0076-AR",
+      "ANOM-0079-RD",
+      "ANOM-0080-RD",
+      "ANOM-0081-RD",
+      "ANOM-0085-AR",
+      "ANOM-0086-AR",
+      "ANOM-0088-AR",
+      "ANOM-0089-AR",
+      "ANOM-0091-AR",
+      "ANOM-0092-AR",
+      "ANOM-0095-RD",
+      "ANOM-0096-RD",
+      "ANOM-0101-AR",
+      "ANOM-0102-AR",
+      "ANOM-0104-RD",
+      "ANOM-0105-RD",
+      "ANOM-0114-AR"
+    ],
+    "ground_truth_match": "THREEDS_001"
+  },
+  {
+    "incident_id": "I-005",
+    "candidate_cause_flag": "other_minor_signals",
+    "title": "Minor / Unclassified Signals \u2014 Needs Review",
+    "window": {
+      "start": "2026-05-22 00:00:00",
+      "end": "2026-06-24 12:00:00"
+    },
+    "severity": "low",
+    "status": "needs_review",
+    "metrics_involved": [
+      "approval_rate",
+      "fraud_rate_bps",
+      "risk_decline_rate",
+      "technical_decline_rate"
+    ],
+    "affected_segment_count": 50,
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "summary_stats": {
+      "observed": {
+        "approval_rate": 0.281102,
+        "fraud_rate_bps": 103.615534,
+        "risk_decline_rate": 0.195391,
+        "technical_decline_rate": 0.118146
+      },
+      "expected": {
+        "approval_rate": 0.799873,
+        "fraud_rate_bps": 63.475133,
+        "risk_decline_rate": 0.077996,
+        "technical_decline_rate": 0.003355
+      },
+      "deviation": {
+        "approval_rate": {
+          "abs": -0.518771,
+          "pct": -64.86
+        },
+        "fraud_rate_bps": {
+          "abs": 40.140401,
+          "pct": 63.24
+        },
+        "risk_decline_rate": {
+          "abs": 0.117395,
+          "pct": 150.51
+        },
+        "technical_decline_rate": {
+          "abs": 0.114791,
+          "pct": 3421.44
+        }
+      }
+    },
+    "top_contributors": {
+      "decline_codes": {
+        "59": {
+          "count": 22150,
+          "share": 0.393
+        },
+        "05": {
+          "count": 16892,
+          "share": 0.299
+        },
+        "14": {
+          "count": 10845,
+          "share": 0.192
+        },
+        "91": {
+          "count": 3188,
+          "share": 0.057
+        },
+        "96": {
+          "count": 3086,
+          "share": 0.055
+        }
+      }
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0001-RD",
+      "ANOM-0002-RD",
+      "ANOM-0003-RD",
+      "ANOM-0004-RD",
+      "ANOM-0006-TD",
+      "ANOM-0007-RD",
+      "ANOM-0008-RD",
+      "ANOM-0009-RD",
+      "ANOM-0010-RD",
+      "ANOM-0011-TD",
+      "ANOM-0013-TD",
+      "ANOM-0020-TD",
+      "ANOM-0022-TD",
+      "ANOM-0023-RD",
+      "ANOM-0024-RD",
+      "ANOM-0025-RD",
+      "ANOM-0026-RD",
+      "ANOM-0027-RD",
+      "ANOM-0028-RD",
+      "ANOM-0029-RD",
+      "ANOM-0032-RD",
+      "ANOM-0033-RD",
+      "ANOM-0034-RD",
+      "ANOM-0035-RD",
+      "ANOM-0037-RD",
+      "ANOM-0038-RD",
+      "ANOM-0039-RD",
+      "ANOM-0040-RD",
+      "ANOM-0041-TD",
+      "ANOM-0044-TD",
+      "ANOM-0045-RD",
+      "ANOM-0046-RD",
+      "ANOM-0047-RD",
+      "ANOM-0048-RD",
+      "ANOM-0051-TD",
+      "ANOM-0052-RD",
+      "ANOM-0053-RD",
+      "ANOM-0054-RD",
+      "ANOM-0055-RD",
+      "ANOM-0056-TD",
+      "ANOM-0058-AR",
+      "ANOM-0060-TD",
+      "ANOM-0062-RD",
+      "ANOM-0067-TD",
+      "ANOM-0068-TD",
+      "ANOM-0071-RD",
+      "ANOM-0077-RD",
+      "ANOM-0078-RD",
+      "ANOM-0082-RD",
+      "ANOM-0093-RD",
+      "ANOM-0094-RD",
+      "ANOM-0097-TD",
+      "ANOM-0103-RD",
+      "ANOM-0106-RD",
+      "ANOM-0107-RD",
+      "ANOM-0108-RD",
+      "ANOM-0109-TD",
+      "ANOM-0112-TD",
+      "ANOM-0115-RD",
+      "ANOM-0116-RD",
+      "ANOM-0118-TD",
+      "ANOM-0119-TD",
+      "ANOM-0121-TD",
+      "ANOM-0122-RD",
+      "ANOM-0123-RD",
+      "ANOM-0124-RD",
+      "ANOM-0125-RD",
+      "ANOM-0126-RD",
+      "ANOM-0127-TD",
+      "ANOM-0129-TD",
+      "ANOM-0130-RD",
+      "ANOM-0131-RD",
+      "ANOM-0132-RD",
+      "ANOM-0136-RD",
+      "ANOM-0138-AR",
+      "ANOM-0139-AR",
+      "ANOM-0140-AR",
+      "ANOM-0142-TD",
+      "ANOM-0143-TD",
+      "ANOM-0144-RD",
+      "ANOM-0152-AR",
+      "ANOM-0153-AR",
+      "ANOM-0154-AR",
+      "ANOM-0155-RD",
+      "ANOM-0163-AR",
+      "ANOM-0167-AR",
+      "ANOM-0168-AR",
+      "ANOM-0169-AR",
+      "ANOM-0174-AR",
+      "ANOM-0177-AR",
+      "ANOM-0178-RD",
+      "ANOM-0186-FR",
+      "ANOM-0187-FR",
+      "ANOM-0198-TD",
+      "ANOM-0235-TD",
+      "ANOM-0239-TD",
+      "ANOM-0240-TD",
+      "ANOM-0241-TD",
+      "ANOM-0247-TD",
+      "ANOM-0274-TD",
+      "ANOM-0293-TD",
+      "ANOM-0303-TD",
+      "ANOM-0304-TD",
+      "ANOM-0307-TD",
+      "ANOM-0315-TD",
+      "ANOM-0340-TD",
+      "ANOM-0343-TD",
+      "ANOM-0344-TD",
+      "ANOM-0348-TD",
+      "ANOM-0351-FR",
+      "ANOM-0352-FR",
+      "ANOM-0387-TD",
+      "ANOM-0392-TD",
+      "ANOM-0401-RD",
+      "ANOM-0407-RD",
+      "ANOM-0408-RD",
+      "ANOM-0409-RD",
+      "ANOM-0410-FR",
+      "ANOM-0411-FR",
+      "ANOM-0412-RD",
+      "ANOM-0413-RD",
+      "ANOM-0414-RD",
+      "ANOM-0415-RD",
+      "ANOM-0416-RD",
+      "ANOM-0417-RD",
+      "ANOM-0418-RD",
+      "ANOM-0419-RD",
+      "ANOM-0420-RD",
+      "ANOM-0421-RD",
+      "ANOM-0422-RD",
+      "ANOM-0423-RD",
+      "ANOM-0424-RD",
+      "ANOM-0425-RD",
+      "ANOM-0036-RD"
+    ],
+    "ground_truth_match": null
+  }
+]

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "OUTAGE_001",
+    "type": "issuer_processor_outage",
+    "window": {
+      "start": "2026-06-08 09:00:00",
+      "end": "2026-06-08 14:00:00"
+    },
+    "scope": {
+      "broad": true
+    },
+    "expected_signature": "approval_rate drops sharply across most segments; decline codes 91 and 96 dominate; attempt volume roughly unchanged; fraud flat",
+    "demo_message": "Expected demo interpretation: this window should appear as a sharp approval-rate drop across most segments on 2026-06-08 09:00-14:00. 91/96 technical declines should dominate the decline mix, pointing to infrastructure rather than fraud. Suggested next steps if confirmed: engage processor on-call, enable STIP."
+  },
+  {
+    "id": "FRAUD_001",
+    "type": "card_testing_fraud_attack",
+    "window": {
+      "start": "2026-06-15 00:00:00",
+      "end": "2026-06-16 23:00:00"
+    },
+    "scope": {
+      "mcc": "5967",
+      "channel": "ecom",
+      "card_present_flag": false,
+      "auth_type": "non-3DS"
+    },
+    "expected_signature": "attempt volume spikes 3-5x on MCC 5967 ecom non-3DS; avg ticket size drops to micro-transaction range; fraud_count rises 6-10x; decline codes 59/05/14 dominate; approval rate drops sharply on that segment only",
+    "demo_message": "Expected demo interpretation: this window should appear as a concentrated spike on MCC 5967 ecom non-3DS, 2026-06-15 to 2026-06-16. Volume ~4x normal, micro-ticket sizes, elevated fraud count, and risk decline codes 59/05/14 should distinguish this from an outage. Suggested next steps if confirmed: tighten rules on MCC 5967, step up 3DS, alert fraud ops."
+  },
+  {
+    "id": "THREEDS_001",
+    "type": "three_ds_acs_failure",
+    "window": {
+      "start": "2026-06-20 08:00:00",
+      "end": "2026-06-20 23:00:00"
+    },
+    "scope": {
+      "country": "SG",
+      "channel": "ecom",
+      "auth_type": "3DS"
+    },
+    "expected_signature": "approval_rate drops on SG ecom 3DS only; non-3DS and POS segments unaffected; decline code 65 (SCA/frequency exceeded or auth failure) rises; volume slightly lower due to abandonment",
+    "demo_message": "Expected demo interpretation: this window should appear as an approval-rate drop isolated to SG ecom 3DS, 2026-06-20 08:00-23:00. POS and non-3DS segments should remain stable, and code 65 should dominate the decline mix, pointing to an ACS/authentication failure. Suggested next steps if confirmed: engage the SG ACS/3DS vendor, consider temporary SCA exemptions where permitted."
+  },
+  {
+    "id": "PROMO_001",
+    "type": "benign_promo_spike",
+    "window": {
+      "start": "2026-06-12 10:00:00",
+      "end": "2026-06-12 20:00:00"
+    },
+    "scope": {
+      "mcc": "5411",
+      "country": "AE"
+    },
+    "expected_signature": "volume spikes 2-3x on MCC 5411 grocery in AE; approval rate remains healthy (>=90%); fraud rate stays at baseline; this is a benign promotional event \u2014 detector must NOT alarm",
+    "demo_message": "Expected demo interpretation: this window should appear as a volume spike on MCC 5411 grocery in AE, 2026-06-12 10:00-20:00. Approval and fraud rates should remain healthy. This is a false-positive trap: the detector should suppress an alert here because only volume rises, not the risk rates."
+  }
+]

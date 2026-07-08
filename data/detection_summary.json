@@ -1,0 +1,165 @@
+{
+  "total_segment_anomalies": 425,
+  "total_incidents": 5,
+  "segment_anomalies_by_cause": {
+    "unknown": 133,
+    "issuer_processor_outage": 230,
+    "benign_volume_spike": 6,
+    "three_ds_failure": 24,
+    "card_testing_fraud_attack": 32
+  },
+  "segment_anomalies_by_severity": {
+    "high": 403,
+    "low": 16,
+    "investigate": 6
+  },
+  "incidents_by_severity": {
+    "high": 3,
+    "investigate": 1,
+    "low": 1
+  },
+  "incidents_by_candidate_cause": {
+    "issuer_processor_outage": 1,
+    "card_testing_fraud_attack": 1,
+    "benign_volume_spike": 1,
+    "three_ds_failure": 1,
+    "other_minor_signals": 1
+  },
+  "top_demo_incidents": [
+    {
+      "incident_id": "I-001",
+      "title": "Issuer / Processor Outage \u2014 Broad Technical Decline Spike",
+      "window": {
+        "start": "2026-06-08 09:00:00",
+        "end": "2026-06-08 14:00:00"
+      },
+      "severity": "high",
+      "status": "detected",
+      "affected_segment_count": 108,
+      "affected_scope": {
+        "countries": [
+          "AE",
+          "GB",
+          "IN",
+          "SA",
+          "SG",
+          "US"
+        ],
+        "mccs": [
+          "4511",
+          "5411",
+          "5732",
+          "5812",
+          "5967",
+          "7995"
+        ],
+        "channels": [
+          "ecom",
+          "pos"
+        ],
+        "auth_types": [
+          "3DS",
+          "non-3DS"
+        ]
+      },
+      "ground_truth_match": "OUTAGE_001"
+    },
+    {
+      "incident_id": "I-002",
+      "title": "Card-Testing Fraud Attack \u2014 MCC 5967 ecom non-3DS",
+      "window": {
+        "start": "2026-06-15 00:00:00",
+        "end": "2026-06-16 23:00:00"
+      },
+      "severity": "high",
+      "status": "detected",
+      "affected_segment_count": 6,
+      "affected_scope": {
+        "countries": [
+          "AE",
+          "GB",
+          "IN",
+          "SA",
+          "SG",
+          "US"
+        ],
+        "mccs": [
+          "5967"
+        ],
+        "channels": [
+          "ecom"
+        ],
+        "auth_types": [
+          "non-3DS"
+        ]
+      },
+      "ground_truth_match": "FRAUD_001"
+    },
+    {
+      "incident_id": "I-003",
+      "title": "Benign Volume Spike \u2014 MCC 5411 Grocery AE [false-positive trap]",
+      "window": {
+        "start": "2026-06-12 10:00:00",
+        "end": "2026-06-12 20:00:00"
+      },
+      "severity": "investigate",
+      "status": "suppressed_or_low_severity",
+      "affected_segment_count": 3,
+      "affected_scope": {
+        "countries": [
+          "AE"
+        ],
+        "mccs": [
+          "5411"
+        ],
+        "channels": [
+          "ecom",
+          "pos"
+        ],
+        "auth_types": [
+          "3DS",
+          "non-3DS"
+        ]
+      },
+      "ground_truth_match": "PROMO_001"
+    },
+    {
+      "incident_id": "I-004",
+      "title": "3DS / ACS Failure \u2014 Singapore ecom 3DS",
+      "window": {
+        "start": "2026-06-20 11:00:00",
+        "end": "2026-06-20 20:00:00"
+      },
+      "severity": "high",
+      "status": "detected",
+      "affected_segment_count": 6,
+      "affected_scope": {
+        "countries": [
+          "SG"
+        ],
+        "mccs": [
+          "4511",
+          "5411",
+          "5732",
+          "5812",
+          "5967",
+          "7995"
+        ],
+        "channels": [
+          "ecom"
+        ],
+        "auth_types": [
+          "3DS"
+        ]
+      },
+      "ground_truth_match": "THREEDS_001"
+    }
+  ],
+  "other_minor_signals_count": 134,
+  "ground_truth_recall": {
+    "detected": 3,
+    "total_gt_non_promo": 3,
+    "recall_pct": 100.0
+  },
+  "alert_noise_note": "The detector emits 425 segment-level anomaly records across all 108 segments and 5 metrics. These are grouped into 5 analyst-facing incidents by candidate_cause_flag. top_demo_incidents excludes other_minor_signals (unclassified noise). The UI, evidence pack, and demo operate on incident-level records. Segment-level records are retained in anomalies.json for drill-down and proof."
+}

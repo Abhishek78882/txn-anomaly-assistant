@@ -1,0 +1,40 @@
+{
+  "row_count": 145152,
+  "date_range": {
+    "start": "2026-05-01 00:00:00",
+    "end": "2026-06-25 23:00:00"
+  },
+  "segment_count": 108,
+  "anomaly_count": 4,
+  "anomaly_ids": [
+    "OUTAGE_001",
+    "FRAUD_001",
+    "THREEDS_001",
+    "PROMO_001"
+  ],
+  "metric_ranges": {
+    "approval_rate": {
+      "min": 0.2671,
+      "max": 0.99,
+      "mean": 0.8399
+    },
+    "fraud_rate_bps": {
+      "min": 0.0,
+      "max": 248.4472,
+      "mean": 19.3616
+    },
+    "txn_count": {
+      "min": 1,
+      "max": 890,
+      "mean": 66.1
+    }
+  },
+  "validation_checks": {
+    "no_negative_counts": true,
+    "counts_sum_to_txn_count": true,
+    "rates_in_range": true,
+    "fraud_count_le_txn_count": true,
+    "all_anomaly_ids_in_ground_truth": true,
+    "all_pass": true
+  }
+}

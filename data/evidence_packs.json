@@ -1,0 +1,2618 @@
+[
+  {
+    "evidence_pack_id": "EP-I-001",
+    "incident_id": "I-001",
+    "title": "Issuer / Processor Outage \u2014 Broad Technical Decline Spike",
+    "candidate_cause_flag": "issuer_processor_outage",
+    "severity": "high",
+    "status": "detected",
+    "ground_truth_match": "OUTAGE_001",
+    "window": {
+      "start": "2026-06-08 09:00:00",
+      "end": "2026-06-08 14:00:00"
+    },
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "affected_segment_count": 108,
+    "metrics_involved": [
+      "approval_rate",
+      "technical_decline_rate"
+    ],
+    "primary_metric_summary": {
+      "approval_rate": {
+        "observed": 0.388222,
+        "expected": 0.861495,
+        "absolute_delta": -0.473273,
+        "percent_delta": -54.94
+      },
+      "technical_decline_rate": {
+        "observed": 0.519463,
+        "expected": 0.016985,
+        "absolute_delta": 0.502478,
+        "percent_delta": 2958.3
+      }
+    },
+    "before_during_after": {
+      "duration_hours": 6,
+      "clipped_periods": [],
+      "before": {
+        "txn_count": 21703,
+        "approval_rate": 0.860146,
+        "decline_rate": 0.140119,
+        "fraud_rate_bps": 17.19,
+        "avg_ticket_size": 114.56,
+        "technical_decline_rate": 0.018062,
+        "risk_decline_rate": 0.069898,
+        "account_decline_rate": 0.052159,
+        "decline_code_mix": {
+          "05": 0.2937,
+          "51": 0.2062,
+          "59": 0.094,
+          "91": 0.0848,
+          "54": 0.0816,
+          "61": 0.0697,
+          "14": 0.0625,
+          "96": 0.0441,
+          "65": 0.0414,
+          "41": 0.022
+        },
+        "window": {
+          "start": "2026-06-08 03:00:00",
+          "end": "2026-06-08 08:00:00"
+        }
+      },
+      "during": {
+        "txn_count": 62859,
+        "approval_rate": 0.387629,
+        "decline_rate": 0.612355,
+        "fraud_rate_bps": 6.2044,
+        "avg_ticket_size": 114.83,
+        "technical_decline_rate": 0.519878,
+        "risk_decline_rate": 0.060914,
+        "account_decline_rate": 0.031563,
+        "decline_code_mix": {
+          "91": 0.5488,
+          "96": 0.3002,
+          "05": 0.0995,
+          "14": 0.0515
+        },
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        }
+      },
+      "after": {
+        "txn_count": 66854,
+        "approval_rate": 0.86204,
+        "decline_rate": 0.138077,
+        "fraud_rate_bps": 17.2451,
+        "avg_ticket_size": 114.13,
+        "technical_decline_rate": 0.018234,
+        "risk_decline_rate": 0.069136,
+        "account_decline_rate": 0.050708,
+        "decline_code_mix": {
+          "05": 0.3017,
+          "51": 0.2005,
+          "59": 0.0997,
+          "91": 0.0785,
+          "54": 0.0762,
+          "14": 0.0711,
+          "61": 0.0595,
+          "96": 0.0535,
+          "65": 0.0399,
+          "41": 0.0195
+        },
+        "window": {
+          "start": "2026-06-08 15:00:00",
+          "end": "2026-06-08 20:00:00"
+        }
+      }
+    },
+    "decline_code_evidence": {
+      "total_decline_count": 38492,
+      "top_codes": [
+        {
+          "code": "91",
+          "count": 21124,
+          "share": 0.5488,
+          "family": "technical"
+        },
+        {
+          "code": "96",
+          "count": 11555,
+          "share": 0.3002,
+          "family": "technical"
+        },
+        {
+          "code": "05",
+          "count": 3829,
+          "share": 0.0995,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "14",
+          "count": 1984,
+          "share": 0.0515,
+          "family": "account_card"
+        }
+      ],
+      "family_shares": {
+        "technical": 0.849,
+        "risk_fraud": 0.0995,
+        "account_card": 0.0515
+      },
+      "dominant_family": "technical",
+      "family_definitions": {
+        "technical": [
+          "68",
+          "91",
+          "96"
+        ],
+        "risk_fraud": [
+          "05",
+          "59",
+          "61",
+          "62",
+          "65"
+        ],
+        "account_card": [
+          "14",
+          "41",
+          "43",
+          "51",
+          "54"
+        ]
+      }
+    },
+    "segment_evidence": [
+      {
+        "segment": {
+          "mcc": "5812",
+          "country": "US",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.483912,
+        "expected": 0.005903,
+        "deviation_pct": 8098.42,
+        "zscore": 522.354,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 1 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5812",
+          "country": "IN",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.479707,
+        "expected": 0.005172,
+        "deviation_pct": 9175.08,
+        "zscore": 389.285,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 2 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "7995",
+          "country": "AE",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.490991,
+        "expected": 0.018722,
+        "deviation_pct": 2522.51,
+        "zscore": 353.271,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 3 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5732",
+          "country": "GB",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.490135,
+        "expected": 0.008495,
+        "deviation_pct": 5669.46,
+        "zscore": 322.328,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 4 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "4511",
+          "country": "GB",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.479326,
+        "expected": 0.011795,
+        "deviation_pct": 3963.69,
+        "zscore": 320.318,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 5 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "4511",
+          "country": "IN",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.505555,
+        "expected": 0.019298,
+        "deviation_pct": 2519.72,
+        "zscore": 313.235,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 6 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "7995",
+          "country": "US",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.520303,
+        "expected": 0.016974,
+        "deviation_pct": 2965.32,
+        "zscore": 264.181,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 7 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "GB",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.555537,
+        "expected": 0.023561,
+        "deviation_pct": 2257.82,
+        "zscore": 261.087,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 8 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5732",
+          "country": "US",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.487411,
+        "expected": 0.005893,
+        "deviation_pct": 8171.25,
+        "zscore": 259.477,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 9 of 230 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "4511",
+          "country": "US",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.489092,
+        "expected": 0.009717,
+        "deviation_pct": 4933.37,
+        "zscore": 257.266,
+        "window": {
+          "start": "2026-06-08 09:00:00",
+          "end": "2026-06-08 14:00:00"
+        },
+        "why_included": "Rank 10 of 230 supporting segment anomalies by |z-score|."
+      }
+    ],
+    "control_comparison": {
+      "type": "outage_breadth_control",
+      "affected_segment_count": 108,
+      "total_segment_count": 108,
+      "affected_pct_of_all_segments": 100.0,
+      "affected_scope": {
+        "countries": [
+          "AE",
+          "GB",
+          "IN",
+          "SA",
+          "SG",
+          "US"
+        ],
+        "mccs": [
+          "4511",
+          "5411",
+          "5732",
+          "5812",
+          "5967",
+          "7995"
+        ],
+        "channels": [
+          "ecom",
+          "pos"
+        ],
+        "auth_types": [
+          "3DS",
+          "non-3DS"
+        ]
+      },
+      "interpretation": "108 of 108 segments (100.0%) show a simultaneous technical-decline spike across multiple countries, MCCs, and both channels in the same hours. Breadth this wide points to shared infrastructure rather than a localized cause."
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0005-TD",
+      "ANOM-0012-TD",
+      "ANOM-0021-TD",
+      "ANOM-0042-TD",
+      "ANOM-0043-TD",
+      "ANOM-0049-TD",
+      "ANOM-0050-TD",
+      "ANOM-0057-TD",
+      "ANOM-0059-AR",
+      "ANOM-0061-TD",
+      "ANOM-0065-TD",
+      "ANOM-0066-TD",
+      "ANOM-0069-TD",
+      "ANOM-0070-TD",
+      "ANOM-0073-AR",
+      "ANOM-0083-AR",
+      "ANOM-0084-AR",
+      "ANOM-0087-AR",
+      "ANOM-0090-AR",
+      "ANOM-0098-TD",
+      "ANOM-0099-AR",
+      "ANOM-0100-AR",
+      "ANOM-0110-TD",
+      "ANOM-0111-TD",
+      "ANOM-0113-AR",
+      "ANOM-0117-TD",
+      "ANOM-0120-TD",
+      "ANOM-0128-TD",
+      "ANOM-0137-AR",
+      "ANOM-0141-TD",
+      "ANOM-0151-AR",
+      "ANOM-0162-AR",
+      "ANOM-0166-AR",
+      "ANOM-0173-AR",
+      "ANOM-0176-AR",
+      "ANOM-0191-AR",
+      "ANOM-0192-TD",
+      "ANOM-0193-AR",
+      "ANOM-0194-TD",
+      "ANOM-0195-AR",
+      "ANOM-0196-TD",
+      "ANOM-0197-AR",
+      "ANOM-0199-TD",
+      "ANOM-0200-AR",
+      "ANOM-0201-TD",
+      "ANOM-0202-AR",
+      "ANOM-0203-TD",
+      "ANOM-0204-AR",
+      "ANOM-0205-AR",
+      "ANOM-0206-AR",
+      "ANOM-0207-TD",
+      "ANOM-0208-AR",
+      "ANOM-0209-TD",
+      "ANOM-0210-AR",
+      "ANOM-0211-AR",
+      "ANOM-0212-TD",
+      "ANOM-0213-AR",
+      "ANOM-0214-TD",
+      "ANOM-0215-AR",
+      "ANOM-0216-TD",
+      "ANOM-0217-AR",
+      "ANOM-0218-AR",
+      "ANOM-0219-AR",
+      "ANOM-0220-TD",
+      "ANOM-0221-AR",
+      "ANOM-0222-TD",
+      "ANOM-0223-AR",
+      "ANOM-0224-TD",
+      "ANOM-0225-AR",
+      "ANOM-0226-AR",
+      "ANOM-0227-AR",
+      "ANOM-0228-TD",
+      "ANOM-0229-AR",
+      "ANOM-0230-TD",
+      "ANOM-0231-AR",
+      "ANOM-0232-TD",
+      "ANOM-0233-AR",
+      "ANOM-0234-TD",
+      "ANOM-0236-AR",
+      "ANOM-0237-TD",
+      "ANOM-0238-TD",
+      "ANOM-0242-AR",
+      "ANOM-0243-TD",
+      "ANOM-0244-AR",
+      "ANOM-0245-AR",
+      "ANOM-0246-TD",
+      "ANOM-0248-AR",
+      "ANOM-0249-TD",
+      "ANOM-0250-AR",
+      "ANOM-0251-TD",
+      "ANOM-0252-AR",
+      "ANOM-0253-TD",
+      "ANOM-0254-AR",
+      "ANOM-0255-TD",
+      "ANOM-0256-AR",
+      "ANOM-0257-TD",
+      "ANOM-0258-AR",
+      "ANOM-0259-TD",
+      "ANOM-0260-TD",
+      "ANOM-0261-AR",
+      "ANOM-0262-AR",
+      "ANOM-0263-TD",
+      "ANOM-0264-AR",
+      "ANOM-0265-TD",
+      "ANOM-0266-AR",
+      "ANOM-0267-TD",
+      "ANOM-0268-AR",
+      "ANOM-0269-TD",
+      "ANOM-0270-AR",
+      "ANOM-0271-TD",
+      "ANOM-0272-AR",
+      "ANOM-0273-TD",
+      "ANOM-0275-TD",
+      "ANOM-0276-AR",
+      "ANOM-0277-TD",
+      "ANOM-0278-AR",
+      "ANOM-0279-TD",
+      "ANOM-0280-AR",
+      "ANOM-0281-TD",
+      "ANOM-0282-AR",
+      "ANOM-0283-TD",
+      "ANOM-0284-TD",
+      "ANOM-0285-TD",
+      "ANOM-0286-AR",
+      "ANOM-0287-AR",
+      "ANOM-0288-TD",
+      "ANOM-0289-AR",
+      "ANOM-0290-TD",
+      "ANOM-0291-AR",
+      "ANOM-0292-TD",
+      "ANOM-0294-TD",
+      "ANOM-0295-AR",
+      "ANOM-0296-TD",
+      "ANOM-0297-AR",
+      "ANOM-0298-TD",
+      "ANOM-0299-AR",
+      "ANOM-0300-TD",
+      "ANOM-0301-AR",
+      "ANOM-0302-TD",
+      "ANOM-0305-TD",
+      "ANOM-0306-TD",
+      "ANOM-0308-AR",
+      "ANOM-0309-TD",
+      "ANOM-0310-AR",
+      "ANOM-0311-TD",
+      "ANOM-0312-AR",
+      "ANOM-0313-TD",
+      "ANOM-0314-AR",
+      "ANOM-0316-TD",
+      "ANOM-0317-AR",
+      "ANOM-0318-TD",
+      "ANOM-0319-AR",
+      "ANOM-0320-TD",
+      "ANOM-0321-AR",
+      "ANOM-0322-TD",
+      "ANOM-0323-AR",
+      "ANOM-0324-TD",
+      "ANOM-0325-AR",
+      "ANOM-0326-TD",
+      "ANOM-0327-AR",
+      "ANOM-0328-TD",
+      "ANOM-0329-AR",
+      "ANOM-0330-TD",
+      "ANOM-0331-AR",
+      "ANOM-0332-TD",
+      "ANOM-0333-AR",
+      "ANOM-0334-TD",
+      "ANOM-0335-AR",
+      "ANOM-0336-TD",
+      "ANOM-0337-AR",
+      "ANOM-0338-TD",
+      "ANOM-0339-AR",
+      "ANOM-0341-TD",
+      "ANOM-0342-TD",
+      "ANOM-0345-AR",
+      "ANOM-0346-TD",
+      "ANOM-0347-AR",
+      "ANOM-0349-TD",
+      "ANOM-0350-AR",
+      "ANOM-0353-TD",
+      "ANOM-0354-AR",
+      "ANOM-0355-TD",
+      "ANOM-0356-AR",
+      "ANOM-0357-AR",
+      "ANOM-0358-TD",
+      "ANOM-0359-AR",
+      "ANOM-0360-TD",
+      "ANOM-0361-AR",
+      "ANOM-0362-TD",
+      "ANOM-0363-AR",
+      "ANOM-0364-TD",
+      "ANOM-0365-AR",
+      "ANOM-0366-TD",
+      "ANOM-0367-AR",
+      "ANOM-0368-TD",
+      "ANOM-0369-AR",
+      "ANOM-0370-TD",
+      "ANOM-0371-AR",
+      "ANOM-0372-TD",
+      "ANOM-0373-AR",
+      "ANOM-0374-TD",
+      "ANOM-0375-AR",
+      "ANOM-0376-TD",
+      "ANOM-0377-AR",
+      "ANOM-0378-TD",
+      "ANOM-0379-AR",
+      "ANOM-0380-TD",
+      "ANOM-0381-AR",
+      "ANOM-0382-TD",
+      "ANOM-0383-AR",
+      "ANOM-0384-AR",
+      "ANOM-0385-TD",
+      "ANOM-0386-AR",
+      "ANOM-0388-TD",
+      "ANOM-0389-AR",
+      "ANOM-0390-AR",
+      "ANOM-0391-TD",
+      "ANOM-0393-AR",
+      "ANOM-0394-AR",
+      "ANOM-0395-TD",
+      "ANOM-0396-TD",
+      "ANOM-0397-AR",
+      "ANOM-0398-AR",
+      "ANOM-0399-TD",
+      "ANOM-0400-TD",
+      "ANOM-0402-AR",
+      "ANOM-0403-AR",
+      "ANOM-0404-TD",
+      "ANOM-0405-TD",
+      "ANOM-0406-AR"
+    ],
+    "allowed_root_causes": [
+      "issuer_processor_outage",
+      "card_testing_fraud_attack",
+      "three_ds_failure",
+      "benign_volume_spike",
+      "unknown"
+    ],
+    "evidence_notes": [
+      "technical decline codes dominate the incident window (84.9% of declines).",
+      "Transaction volume increased 189.6% during the incident window vs the preceding comparable period.",
+      "Approval rate decreased 54.9% during the incident window vs the preceding comparable period.",
+      "Fraud rate (bps) decreased 63.9% during the incident window vs the preceding comparable period.",
+      "Technical decline codes spiked simultaneously across nearly all segments, consistent with a shared infrastructure failure rather than a localized cause."
+    ],
+    "data_limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis."
+    ],
+    "llm_grounding_rules": [
+      "Use only the figures and facts contained in this evidence pack.",
+      "Do not invent metrics, decline codes, dates, countries, MCCs, or recommended actions not present here.",
+      "If the evidence is insufficient to support a conclusion, say so explicitly rather than guessing.",
+      "Clearly separate factual, evidence-backed statements from any inference or assumption.",
+      "The root cause you name must be one of the values in allowed_root_causes."
+    ]
+  },
+  {
+    "evidence_pack_id": "EP-I-002",
+    "incident_id": "I-002",
+    "title": "Card-Testing Fraud Attack \u2014 MCC 5967 ecom non-3DS",
+    "candidate_cause_flag": "card_testing_fraud_attack",
+    "severity": "high",
+    "status": "detected",
+    "ground_truth_match": "FRAUD_001",
+    "window": {
+      "start": "2026-06-15 00:00:00",
+      "end": "2026-06-16 23:00:00"
+    },
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "5967"
+      ],
+      "channels": [
+        "ecom"
+      ],
+      "auth_types": [
+        "non-3DS"
+      ]
+    },
+    "affected_segment_count": 6,
+    "metrics_involved": [
+      "fraud_rate_bps",
+      "risk_decline_rate",
+      "txn_count"
+    ],
+    "primary_metric_summary": {
+      "fraud_rate_bps": {
+        "observed": 156.421201,
+        "expected": 63.024546,
+        "absolute_delta": 93.396655,
+        "percent_delta": 148.19
+      },
+      "risk_decline_rate": {
+        "observed": 0.507514,
+        "expected": 0.101388,
+        "absolute_delta": 0.406126,
+        "percent_delta": 400.57
+      },
+      "txn_count": {
+        "observed": 343.545062,
+        "expected": 85.913646,
+        "absolute_delta": 257.631416,
+        "percent_delta": 299.87
+      }
+    },
+    "before_during_after": {
+      "duration_hours": 48,
+      "clipped_periods": [],
+      "before": {
+        "txn_count": 12979,
+        "approval_rate": 0.79847,
+        "decline_rate": 0.202019,
+        "fraud_rate_bps": 62.6719,
+        "avg_ticket_size": 25.73,
+        "technical_decline_rate": 0.02427,
+        "risk_decline_rate": 0.098313,
+        "account_decline_rate": 0.079436,
+        "decline_code_mix": {
+          "05": 0.2815,
+          "51": 0.2147,
+          "59": 0.1068,
+          "54": 0.0831,
+          "14": 0.0721,
+          "91": 0.0702,
+          "61": 0.0625,
+          "96": 0.05,
+          "65": 0.0359,
+          "41": 0.0233
+        },
+        "window": {
+          "start": "2026-06-13 00:00:00",
+          "end": "2026-06-14 23:00:00"
+        }
+      },
+      "during": {
+        "txn_count": 75993,
+        "approval_rate": 0.279857,
+        "decline_rate": 0.720066,
+        "fraud_rate_bps": 98.9565,
+        "avg_ticket_size": 3.8,
+        "technical_decline_rate": 0.072072,
+        "risk_decline_rate": 0.50606,
+        "account_decline_rate": 0.141934,
+        "decline_code_mix": {
+          "59": 0.4028,
+          "05": 0.3,
+          "14": 0.1971,
+          "96": 0.0511,
+          "91": 0.049
+        },
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-16 23:00:00"
+        }
+      },
+      "after": {
+        "txn_count": 19538,
+        "approval_rate": 0.799047,
+        "decline_rate": 0.200942,
+        "fraud_rate_bps": 62.6381,
+        "avg_ticket_size": 25.45,
+        "technical_decline_rate": 0.025642,
+        "risk_decline_rate": 0.099857,
+        "account_decline_rate": 0.075443,
+        "decline_code_mix": {
+          "05": 0.2957,
+          "51": 0.2063,
+          "59": 0.1004,
+          "91": 0.0797,
+          "54": 0.0772,
+          "14": 0.0726,
+          "61": 0.0581,
+          "96": 0.0479,
+          "65": 0.0428,
+          "41": 0.0194
+        },
+        "window": {
+          "start": "2026-06-17 00:00:00",
+          "end": "2026-06-18 23:00:00"
+        }
+      }
+    },
+    "decline_code_evidence": {
+      "total_decline_count": 54720,
+      "top_codes": [
+        {
+          "code": "59",
+          "count": 22039,
+          "share": 0.4028,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "05",
+          "count": 16418,
+          "share": 0.3,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "14",
+          "count": 10786,
+          "share": 0.1971,
+          "family": "account_card"
+        },
+        {
+          "code": "96",
+          "count": 2794,
+          "share": 0.0511,
+          "family": "technical"
+        },
+        {
+          "code": "91",
+          "count": 2683,
+          "share": 0.049,
+          "family": "technical"
+        }
+      ],
+      "family_shares": {
+        "risk_fraud": 0.7028,
+        "account_card": 0.1971,
+        "technical": 0.1001
+      },
+      "dominant_family": "risk_fraud",
+      "family_definitions": {
+        "technical": [
+          "68",
+          "91",
+          "96"
+        ],
+        "risk_fraud": [
+          "05",
+          "59",
+          "61",
+          "62",
+          "65"
+        ],
+        "account_card": [
+          "14",
+          "41",
+          "43",
+          "51",
+          "54"
+        ]
+      }
+    },
+    "segment_evidence": [
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "GB",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 195.858425,
+        "expected": 63.554018,
+        "deviation_pct": 208.18,
+        "zscore": 98.346,
+        "window": {
+          "start": "2026-06-15 12:00:00",
+          "end": "2026-06-15 22:00:00"
+        },
+        "why_included": "Rank 1 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "GB",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 191.368141,
+        "expected": 62.523996,
+        "deviation_pct": 206.07,
+        "zscore": 92.033,
+        "window": {
+          "start": "2026-06-16 09:00:00",
+          "end": "2026-06-16 22:00:00"
+        },
+        "why_included": "Rank 2 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "IN",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 154.444388,
+        "expected": 63.118756,
+        "deviation_pct": 144.69,
+        "zscore": 63.825,
+        "window": {
+          "start": "2026-06-16 07:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 3 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "IN",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 173.143829,
+        "expected": 61.7744,
+        "deviation_pct": 180.28,
+        "zscore": 52.686,
+        "window": {
+          "start": "2026-06-15 20:00:00",
+          "end": "2026-06-15 23:00:00"
+        },
+        "why_included": "Rank 4 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "GB",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 296.729167,
+        "expected": 74.697917,
+        "deviation_pct": 297.24,
+        "zscore": 49.231,
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 5 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "GB",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 216.593557,
+        "expected": 62.708617,
+        "deviation_pct": 245.4,
+        "zscore": 49.217,
+        "window": {
+          "start": "2026-06-15 08:00:00",
+          "end": "2026-06-15 10:00:00"
+        },
+        "why_included": "Rank 6 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "US",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "fraud_rate_bps",
+        "observed": 136.698329,
+        "expected": 63.548419,
+        "deviation_pct": 115.11,
+        "zscore": 45.936,
+        "window": {
+          "start": "2026-06-15 07:00:00",
+          "end": "2026-06-15 22:00:00"
+        },
+        "why_included": "Rank 7 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "IN",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 419.854167,
+        "expected": 102.28125,
+        "deviation_pct": 310.49,
+        "zscore": 42.126,
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 8 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 159.1,
+        "expected": 39.275,
+        "deviation_pct": 305.09,
+        "zscore": 40.577,
+        "window": {
+          "start": "2026-06-15 05:00:00",
+          "end": "2026-06-16 00:00:00"
+        },
+        "why_included": "Rank 9 of 32 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 166.578947,
+        "expected": 42.947368,
+        "deviation_pct": 287.87,
+        "zscore": 39.949,
+        "window": {
+          "start": "2026-06-16 05:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 10 of 32 supporting segment anomalies by |z-score|."
+      }
+    ],
+    "control_comparison": {
+      "type": "card_testing_control",
+      "affected": {
+        "description": "MCC 5967 ecom non-3DS",
+        "stats": {
+          "txn_count": 75993,
+          "approval_rate": 0.279857,
+          "decline_rate": 0.720066,
+          "fraud_rate_bps": 98.9565,
+          "avg_ticket_size": 3.8,
+          "technical_decline_rate": 0.072072,
+          "risk_decline_rate": 0.50606,
+          "account_decline_rate": 0.141934,
+          "decline_code_mix": {
+            "59": 0.4028,
+            "05": 0.3,
+            "14": 0.1971,
+            "96": 0.0511,
+            "91": 0.049
+          }
+        }
+      },
+      "controls": [
+        {
+          "description": "All other MCCs, ecom non-3DS, same countries",
+          "stats": {
+            "txn_count": 95655,
+            "approval_rate": 0.840523,
+            "decline_rate": 0.15949,
+            "fraud_rate_bps": 28.0052,
+            "avg_ticket_size": 168.9,
+            "technical_decline_rate": 0.021107,
+            "risk_decline_rate": 0.08056,
+            "account_decline_rate": 0.057822,
+            "decline_code_mix": {
+              "05": 0.3031,
+              "51": 0.194,
+              "59": 0.0994,
+              "91": 0.0785,
+              "54": 0.0773,
+              "14": 0.0713,
+              "61": 0.0604,
+              "96": 0.0539,
+              "65": 0.0422,
+              "41": 0.02
+            }
+          }
+        }
+      ],
+      "interpretation": "Fraud rate, risk-decline rate, and volume rising sharply on MCC 5967 while other MCCs on the same channel and auth type stay near baseline points to a concentrated attack on that MCC rather than a platform-wide issue."
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0072-RD",
+      "ANOM-0133-RD",
+      "ANOM-0134-RD",
+      "ANOM-0135-RD",
+      "ANOM-0145-RD",
+      "ANOM-0146-RD",
+      "ANOM-0147-RD",
+      "ANOM-0148-TC",
+      "ANOM-0149-TC",
+      "ANOM-0150-TC",
+      "ANOM-0156-RD",
+      "ANOM-0157-RD",
+      "ANOM-0158-RD",
+      "ANOM-0159-TC",
+      "ANOM-0160-TC",
+      "ANOM-0161-TC",
+      "ANOM-0164-RD",
+      "ANOM-0165-TC",
+      "ANOM-0170-TC",
+      "ANOM-0171-TC",
+      "ANOM-0172-TC",
+      "ANOM-0175-TC",
+      "ANOM-0179-RD",
+      "ANOM-0180-TC",
+      "ANOM-0181-FR",
+      "ANOM-0182-FR",
+      "ANOM-0183-FR",
+      "ANOM-0184-FR",
+      "ANOM-0185-FR",
+      "ANOM-0188-FR",
+      "ANOM-0189-FR",
+      "ANOM-0190-FR"
+    ],
+    "allowed_root_causes": [
+      "issuer_processor_outage",
+      "card_testing_fraud_attack",
+      "three_ds_failure",
+      "benign_volume_spike",
+      "unknown"
+    ],
+    "evidence_notes": [
+      "risk_fraud decline codes dominate the incident window (70.3% of declines).",
+      "Transaction volume increased 485.5% during the incident window vs the preceding comparable period.",
+      "Approval rate decreased 65.0% during the incident window vs the preceding comparable period.",
+      "Fraud rate (bps) increased 57.9% during the incident window vs the preceding comparable period.",
+      "Fraud and risk-decline signals rose together with transaction volume, consistent with a card-testing pattern rather than an outage."
+    ],
+    "data_limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis."
+    ],
+    "llm_grounding_rules": [
+      "Use only the figures and facts contained in this evidence pack.",
+      "Do not invent metrics, decline codes, dates, countries, MCCs, or recommended actions not present here.",
+      "If the evidence is insufficient to support a conclusion, say so explicitly rather than guessing.",
+      "Clearly separate factual, evidence-backed statements from any inference or assumption.",
+      "The root cause you name must be one of the values in allowed_root_causes."
+    ]
+  },
+  {
+    "evidence_pack_id": "EP-I-003",
+    "incident_id": "I-003",
+    "title": "Benign Volume Spike \u2014 MCC 5411 Grocery AE [false-positive trap]",
+    "candidate_cause_flag": "benign_volume_spike",
+    "severity": "investigate",
+    "status": "suppressed_or_low_severity",
+    "ground_truth_match": "PROMO_001",
+    "window": {
+      "start": "2026-06-12 10:00:00",
+      "end": "2026-06-12 20:00:00"
+    },
+    "affected_scope": {
+      "countries": [
+        "AE"
+      ],
+      "mccs": [
+        "5411"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "affected_segment_count": 3,
+    "metrics_involved": [
+      "txn_count"
+    ],
+    "primary_metric_summary": {
+      "txn_count": {
+        "observed": 156.17521,
+        "expected": 62.078524,
+        "absolute_delta": 94.096685,
+        "percent_delta": 151.58
+      }
+    },
+    "before_during_after": {
+      "duration_hours": 11,
+      "clipped_periods": [],
+      "before": {
+        "txn_count": 658,
+        "approval_rate": 0.899466,
+        "decline_rate": 0.100304,
+        "fraud_rate_bps": 5.0253,
+        "avg_ticket_size": 45.99,
+        "technical_decline_rate": 0.021277,
+        "risk_decline_rate": 0.047112,
+        "account_decline_rate": 0.031915,
+        "decline_code_mix": {
+          "05": 0.2879,
+          "51": 0.2121,
+          "91": 0.1364,
+          "59": 0.0909,
+          "96": 0.0758,
+          "65": 0.0606,
+          "54": 0.0606,
+          "14": 0.0303,
+          "61": 0.0303,
+          "41": 0.0152
+        },
+        "window": {
+          "start": "2026-06-11 23:00:00",
+          "end": "2026-06-12 09:00:00"
+        }
+      },
+      "during": {
+        "txn_count": 4649,
+        "approval_rate": 0.897957,
+        "decline_rate": 0.101957,
+        "fraud_rate_bps": 0.0,
+        "avg_ticket_size": 46.95,
+        "technical_decline_rate": 0.013766,
+        "risk_decline_rate": 0.046677,
+        "account_decline_rate": 0.041514,
+        "decline_code_mix": {
+          "05": 0.2764,
+          "51": 0.2152,
+          "91": 0.0928,
+          "59": 0.0865,
+          "54": 0.0865,
+          "14": 0.0802,
+          "61": 0.0675,
+          "96": 0.0422,
+          "65": 0.0274,
+          "41": 0.0253
+        },
+        "window": {
+          "start": "2026-06-12 10:00:00",
+          "end": "2026-06-12 20:00:00"
+        }
+      },
+      "after": {
+        "txn_count": 584,
+        "approval_rate": 0.89203,
+        "decline_rate": 0.109589,
+        "fraud_rate_bps": 5.1424,
+        "avg_ticket_size": 48.01,
+        "technical_decline_rate": 0.010274,
+        "risk_decline_rate": 0.056507,
+        "account_decline_rate": 0.042808,
+        "decline_code_mix": {
+          "05": 0.3281,
+          "51": 0.25,
+          "91": 0.0781,
+          "54": 0.0781,
+          "59": 0.0625,
+          "65": 0.0625,
+          "14": 0.0625,
+          "61": 0.0625,
+          "96": 0.0156
+        },
+        "window": {
+          "start": "2026-06-12 21:00:00",
+          "end": "2026-06-13 07:00:00"
+        }
+      }
+    },
+    "decline_code_evidence": {
+      "total_decline_count": 474,
+      "top_codes": [
+        {
+          "code": "05",
+          "count": 131,
+          "share": 0.2764,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "51",
+          "count": 102,
+          "share": 0.2152,
+          "family": "account_card"
+        },
+        {
+          "code": "91",
+          "count": 44,
+          "share": 0.0928,
+          "family": "technical"
+        },
+        {
+          "code": "59",
+          "count": 41,
+          "share": 0.0865,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "54",
+          "count": 41,
+          "share": 0.0865,
+          "family": "account_card"
+        }
+      ],
+      "family_shares": {
+        "risk_fraud": 0.4578,
+        "account_card": 0.4072,
+        "technical": 0.135
+      },
+      "dominant_family": "risk_fraud",
+      "family_definitions": {
+        "technical": [
+          "68",
+          "91",
+          "96"
+        ],
+        "risk_fraud": [
+          "05",
+          "59",
+          "61",
+          "62",
+          "65"
+        ],
+        "account_card": [
+          "14",
+          "41",
+          "43",
+          "51",
+          "54"
+        ]
+      }
+    },
+    "segment_evidence": [
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 138.0,
+        "expected": 49.0,
+        "deviation_pct": 181.63,
+        "zscore": 30.015,
+        "window": {
+          "start": "2026-06-12 13:00:00",
+          "end": "2026-06-12 13:00:00"
+        },
+        "why_included": "Rank 1 of 6 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 203.833333,
+        "expected": 81.166667,
+        "deviation_pct": 151.13,
+        "zscore": 19.012,
+        "window": {
+          "start": "2026-06-12 15:00:00",
+          "end": "2026-06-12 20:00:00"
+        },
+        "why_included": "Rank 2 of 6 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "txn_count",
+        "observed": 100.545455,
+        "expected": 38.909091,
+        "deviation_pct": 158.41,
+        "zscore": 17.616,
+        "window": {
+          "start": "2026-06-12 10:00:00",
+          "end": "2026-06-12 20:00:00"
+        },
+        "why_included": "Rank 3 of 6 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "pos",
+          "card_present_flag": true,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 192.0,
+        "expected": 80.375,
+        "deviation_pct": 138.88,
+        "zscore": 16.131,
+        "window": {
+          "start": "2026-06-12 10:00:00",
+          "end": "2026-06-12 13:00:00"
+        },
+        "why_included": "Rank 4 of 6 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 131.0,
+        "expected": 48.75,
+        "deviation_pct": 168.72,
+        "zscore": 13.092,
+        "window": {
+          "start": "2026-06-12 10:00:00",
+          "end": "2026-06-12 11:00:00"
+        },
+        "why_included": "Rank 5 of 6 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "txn_count",
+        "observed": 137.833333,
+        "expected": 54.25,
+        "deviation_pct": 154.07,
+        "zscore": 10.898,
+        "window": {
+          "start": "2026-06-12 15:00:00",
+          "end": "2026-06-12 20:00:00"
+        },
+        "why_included": "Rank 6 of 6 supporting segment anomalies by |z-score|."
+      }
+    ],
+    "control_comparison": {
+      "type": "benign_spike_control",
+      "during": {
+        "txn_count": 4649,
+        "approval_rate": 0.897957,
+        "decline_rate": 0.101957,
+        "fraud_rate_bps": 0.0,
+        "avg_ticket_size": 46.95,
+        "technical_decline_rate": 0.013766,
+        "risk_decline_rate": 0.046677,
+        "account_decline_rate": 0.041514,
+        "decline_code_mix": {
+          "05": 0.2764,
+          "51": 0.2152,
+          "91": 0.0928,
+          "59": 0.0865,
+          "54": 0.0865,
+          "14": 0.0802,
+          "61": 0.0675,
+          "96": 0.0422,
+          "65": 0.0274,
+          "41": 0.0253
+        }
+      },
+      "interpretation": "Transaction volume rose sharply during the window while approval_rate and fraud_rate_bps stayed within normal range, consistent with a benign promotional spike rather than fraud or an outage."
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0014-TC",
+      "ANOM-0015-TC",
+      "ANOM-0016-TC",
+      "ANOM-0017-TC",
+      "ANOM-0018-TC",
+      "ANOM-0019-TC"
+    ],
+    "allowed_root_causes": [
+      "issuer_processor_outage",
+      "card_testing_fraud_attack",
+      "three_ds_failure",
+      "benign_volume_spike",
+      "unknown"
+    ],
+    "evidence_notes": [
+      "risk_fraud decline codes dominate the incident window (45.8% of declines).",
+      "Transaction volume increased 606.5% during the incident window vs the preceding comparable period.",
+      "Approval rate decreased 0.2% during the incident window vs the preceding comparable period.",
+      "Fraud rate (bps) decreased 100.0% during the incident window vs the preceding comparable period.",
+      "Volume increased without approval-rate or fraud-rate deterioration, consistent with a benign promotional spike."
+    ],
+    "data_limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis."
+    ],
+    "llm_grounding_rules": [
+      "Use only the figures and facts contained in this evidence pack.",
+      "Do not invent metrics, decline codes, dates, countries, MCCs, or recommended actions not present here.",
+      "If the evidence is insufficient to support a conclusion, say so explicitly rather than guessing.",
+      "Clearly separate factual, evidence-backed statements from any inference or assumption.",
+      "The root cause you name must be one of the values in allowed_root_causes."
+    ]
+  },
+  {
+    "evidence_pack_id": "EP-I-004",
+    "incident_id": "I-004",
+    "title": "3DS / ACS Failure \u2014 Singapore ecom 3DS",
+    "candidate_cause_flag": "three_ds_failure",
+    "severity": "high",
+    "status": "detected",
+    "ground_truth_match": "THREEDS_001",
+    "window": {
+      "start": "2026-06-20 11:00:00",
+      "end": "2026-06-20 20:00:00"
+    },
+    "affected_scope": {
+      "countries": [
+        "SG"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom"
+      ],
+      "auth_types": [
+        "3DS"
+      ]
+    },
+    "affected_segment_count": 6,
+    "metrics_involved": [
+      "approval_rate",
+      "risk_decline_rate"
+    ],
+    "primary_metric_summary": {
+      "approval_rate": {
+        "observed": 0.383226,
+        "expected": 0.767601,
+        "absolute_delta": -0.384375,
+        "percent_delta": -50.07
+      },
+      "risk_decline_rate": {
+        "observed": 0.515909,
+        "expected": 0.112121,
+        "absolute_delta": 0.403787,
+        "percent_delta": 360.13
+      }
+    },
+    "before_during_after": {
+      "duration_hours": 10,
+      "clipped_periods": [],
+      "before": {
+        "txn_count": 671,
+        "approval_rate": 0.550409,
+        "decline_rate": 0.456036,
+        "fraud_rate_bps": 8.2083,
+        "avg_ticket_size": 146.28,
+        "technical_decline_rate": 0.074516,
+        "risk_decline_rate": 0.350224,
+        "account_decline_rate": 0.031297,
+        "decline_code_mix": {
+          "65": 0.3725,
+          "05": 0.3105,
+          "91": 0.1471,
+          "59": 0.0686,
+          "51": 0.0327,
+          "14": 0.0196,
+          "96": 0.0163,
+          "61": 0.0163,
+          "54": 0.0131,
+          "41": 0.0033
+        },
+        "window": {
+          "start": "2026-06-20 01:00:00",
+          "end": "2026-06-20 10:00:00"
+        }
+      },
+      "during": {
+        "txn_count": 1554,
+        "approval_rate": 0.386415,
+        "decline_rate": 0.614543,
+        "fraud_rate_bps": 0.0,
+        "avg_ticket_size": 148.33,
+        "technical_decline_rate": 0.10296,
+        "risk_decline_rate": 0.511583,
+        "account_decline_rate": 0.0,
+        "decline_code_mix": {
+          "65": 0.4293,
+          "05": 0.3047,
+          "91": 0.1675,
+          "59": 0.0984
+        },
+        "window": {
+          "start": "2026-06-20 11:00:00",
+          "end": "2026-06-20 20:00:00"
+        }
+      },
+      "after": {
+        "txn_count": 530,
+        "approval_rate": 0.533642,
+        "decline_rate": 0.469811,
+        "fraud_rate_bps": 7.3096,
+        "avg_ticket_size": 139.03,
+        "technical_decline_rate": 0.064151,
+        "risk_decline_rate": 0.381132,
+        "account_decline_rate": 0.024528,
+        "decline_code_mix": {
+          "65": 0.3936,
+          "05": 0.3052,
+          "91": 0.1165,
+          "59": 0.1004,
+          "51": 0.0482,
+          "96": 0.0201,
+          "61": 0.012,
+          "14": 0.004
+        },
+        "window": {
+          "start": "2026-06-20 21:00:00",
+          "end": "2026-06-21 06:00:00"
+        }
+      }
+    },
+    "decline_code_evidence": {
+      "total_decline_count": 955,
+      "top_codes": [
+        {
+          "code": "65",
+          "count": 410,
+          "share": 0.4293,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "05",
+          "count": 291,
+          "share": 0.3047,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "91",
+          "count": 160,
+          "share": 0.1675,
+          "family": "technical"
+        },
+        {
+          "code": "59",
+          "count": 94,
+          "share": 0.0984,
+          "family": "risk_fraud"
+        }
+      ],
+      "family_shares": {
+        "risk_fraud": 0.8325,
+        "technical": 0.1675
+      },
+      "dominant_family": "risk_fraud",
+      "family_definitions": {
+        "technical": [
+          "68",
+          "91",
+          "96"
+        ],
+        "risk_fraud": [
+          "05",
+          "59",
+          "61",
+          "62",
+          "65"
+        ],
+        "account_card": [
+          "14",
+          "41",
+          "43",
+          "51",
+          "54"
+        ]
+      }
+    },
+    "segment_evidence": [
+      {
+        "segment": {
+          "mcc": "4511",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.389489,
+        "expected": 0.789605,
+        "deviation_pct": -50.67,
+        "zscore": -84.443,
+        "window": {
+          "start": "2026-06-20 11:00:00",
+          "end": "2026-06-20 11:00:00"
+        },
+        "why_included": "Rank 1 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5732",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.403899,
+        "expected": 0.790137,
+        "deviation_pct": -48.88,
+        "zscore": -75.359,
+        "window": {
+          "start": "2026-06-20 12:00:00",
+          "end": "2026-06-20 12:00:00"
+        },
+        "why_included": "Rank 2 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.366815,
+        "expected": 0.733175,
+        "deviation_pct": -49.97,
+        "zscore": -53.13,
+        "window": {
+          "start": "2026-06-20 18:00:00",
+          "end": "2026-06-20 18:00:00"
+        },
+        "why_included": "Rank 3 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5812",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.401005,
+        "expected": 0.806725,
+        "deviation_pct": -50.29,
+        "zscore": -51.653,
+        "window": {
+          "start": "2026-06-20 13:00:00",
+          "end": "2026-06-20 13:00:00"
+        },
+        "why_included": "Rank 4 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "7995",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.35675,
+        "expected": 0.718036,
+        "deviation_pct": -50.32,
+        "zscore": -50.328,
+        "window": {
+          "start": "2026-06-20 15:00:00",
+          "end": "2026-06-20 15:00:00"
+        },
+        "why_included": "Rank 5 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "4511",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "risk_decline_rate",
+        "observed": 0.53125,
+        "expected": 0.09375,
+        "deviation_pct": 466.67,
+        "zscore": 47.215,
+        "window": {
+          "start": "2026-06-20 17:00:00",
+          "end": "2026-06-20 17:00:00"
+        },
+        "why_included": "Rank 6 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5812",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "risk_decline_rate",
+        "observed": 0.515152,
+        "expected": 0.111111,
+        "deviation_pct": 363.64,
+        "zscore": 41.696,
+        "window": {
+          "start": "2026-06-20 13:00:00",
+          "end": "2026-06-20 13:00:00"
+        },
+        "why_included": "Rank 7 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.391882,
+        "expected": 0.804974,
+        "deviation_pct": -51.32,
+        "zscore": -39.85,
+        "window": {
+          "start": "2026-06-20 12:00:00",
+          "end": "2026-06-20 12:00:00"
+        },
+        "why_included": "Rank 8 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5411",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.401093,
+        "expected": 0.81854,
+        "deviation_pct": -51.0,
+        "zscore": -37.623,
+        "window": {
+          "start": "2026-06-20 19:00:00",
+          "end": "2026-06-20 19:00:00"
+        },
+        "why_included": "Rank 9 of 23 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5812",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.397218,
+        "expected": 0.792544,
+        "deviation_pct": -49.88,
+        "zscore": -31.869,
+        "window": {
+          "start": "2026-06-20 20:00:00",
+          "end": "2026-06-20 20:00:00"
+        },
+        "why_included": "Rank 10 of 23 supporting segment anomalies by |z-score|."
+      }
+    ],
+    "control_comparison": {
+      "type": "three_ds_failure_control",
+      "affected": {
+        "description": "SG ecom 3DS (all MCCs)",
+        "stats": {
+          "txn_count": 1554,
+          "approval_rate": 0.386415,
+          "decline_rate": 0.614543,
+          "fraud_rate_bps": 0.0,
+          "avg_ticket_size": 148.33,
+          "technical_decline_rate": 0.10296,
+          "risk_decline_rate": 0.511583,
+          "account_decline_rate": 0.0,
+          "decline_code_mix": {
+            "65": 0.4293,
+            "05": 0.3047,
+            "91": 0.1675,
+            "59": 0.0984
+          }
+        }
+      },
+      "controls": [
+        {
+          "description": "SG ecom non-3DS (all MCCs)",
+          "stats": {
+            "txn_count": 2496,
+            "approval_rate": 0.836912,
+            "decline_rate": 0.163061,
+            "fraud_rate_bps": 33.9734,
+            "avg_ticket_size": 148.24,
+            "technical_decline_rate": 0.026843,
+            "risk_decline_rate": 0.081731,
+            "account_decline_rate": 0.054487,
+            "decline_code_mix": {
+              "05": 0.3022,
+              "51": 0.1769,
+              "91": 0.113,
+              "54": 0.0958,
+              "59": 0.0762,
+              "61": 0.0663,
+              "65": 0.0565,
+              "96": 0.0516,
+              "14": 0.0344,
+              "41": 0.027
+            }
+          }
+        },
+        {
+          "description": "SG POS (all MCCs)",
+          "stats": {
+            "txn_count": 3833,
+            "approval_rate": 0.920092,
+            "decline_rate": 0.080355,
+            "fraud_rate_bps": 5.5801,
+            "avg_ticket_size": 77.01,
+            "technical_decline_rate": 0.013045,
+            "risk_decline_rate": 0.037829,
+            "account_decline_rate": 0.029481,
+            "decline_code_mix": {
+              "05": 0.2695,
+              "51": 0.2078,
+              "91": 0.1006,
+              "59": 0.0844,
+              "61": 0.0779,
+              "14": 0.0682,
+              "54": 0.0682,
+              "96": 0.0617,
+              "65": 0.039,
+              "41": 0.0227
+            }
+          }
+        }
+      ],
+      "interpretation": "If approval_rate is materially lower for SG ecom 3DS than for the non-3DS and POS controls over the same window, the failure is isolated to the 3DS/authentication cohort rather than the issuer core or the country as a whole."
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0030-RD",
+      "ANOM-0031-RD",
+      "ANOM-0063-RD",
+      "ANOM-0064-RD",
+      "ANOM-0074-AR",
+      "ANOM-0075-AR",
+      "ANOM-0076-AR",
+      "ANOM-0079-RD",
+      "ANOM-0080-RD",
+      "ANOM-0081-RD",
+      "ANOM-0085-AR",
+      "ANOM-0086-AR",
+      "ANOM-0088-AR",
+      "ANOM-0089-AR",
+      "ANOM-0091-AR",
+      "ANOM-0092-AR",
+      "ANOM-0095-RD",
+      "ANOM-0096-RD",
+      "ANOM-0101-AR",
+      "ANOM-0102-AR",
+      "ANOM-0104-RD",
+      "ANOM-0105-RD",
+      "ANOM-0114-AR"
+    ],
+    "allowed_root_causes": [
+      "issuer_processor_outage",
+      "card_testing_fraud_attack",
+      "three_ds_failure",
+      "benign_volume_spike",
+      "unknown"
+    ],
+    "evidence_notes": [
+      "risk_fraud decline codes dominate the incident window (83.2% of declines).",
+      "Transaction volume increased 131.6% during the incident window vs the preceding comparable period.",
+      "Approval rate decreased 29.8% during the incident window vs the preceding comparable period.",
+      "Fraud rate (bps) decreased 100.0% during the incident window vs the preceding comparable period.",
+      "Detected window is narrower than the injected window because persistence and magnitude gates trim weaker edge hours.",
+      "Approval-rate deterioration is isolated to the ecom 3DS cohort in the affected country; non-3DS and POS traffic in the same country stayed comparatively stable."
+    ],
+    "data_limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis.",
+      "The 'before and after' comparison window overlaps the originally injected incident window (2026-06-20 08:00:00 to 2026-06-20 23:00:00), so it is not a fully clean baseline \u2014 the detected window was narrower than the injected one, and the trimmed edge hours fall into this comparison period."
+    ],
+    "llm_grounding_rules": [
+      "Use only the figures and facts contained in this evidence pack.",
+      "Do not invent metrics, decline codes, dates, countries, MCCs, or recommended actions not present here.",
+      "If the evidence is insufficient to support a conclusion, say so explicitly rather than guessing.",
+      "Clearly separate factual, evidence-backed statements from any inference or assumption.",
+      "The root cause you name must be one of the values in allowed_root_causes."
+    ]
+  },
+  {
+    "evidence_pack_id": "EP-I-005",
+    "incident_id": "I-005",
+    "title": "Minor / Unclassified Signals \u2014 Needs Review",
+    "candidate_cause_flag": "other_minor_signals",
+    "severity": "low",
+    "status": "needs_review",
+    "ground_truth_match": null,
+    "window": {
+      "start": "2026-05-22 00:00:00",
+      "end": "2026-06-24 12:00:00"
+    },
+    "affected_scope": {
+      "countries": [
+        "AE",
+        "GB",
+        "IN",
+        "SA",
+        "SG",
+        "US"
+      ],
+      "mccs": [
+        "4511",
+        "5411",
+        "5732",
+        "5812",
+        "5967",
+        "7995"
+      ],
+      "channels": [
+        "ecom",
+        "pos"
+      ],
+      "auth_types": [
+        "3DS",
+        "non-3DS"
+      ]
+    },
+    "affected_segment_count": 50,
+    "metrics_involved": [
+      "approval_rate",
+      "fraud_rate_bps",
+      "risk_decline_rate",
+      "technical_decline_rate"
+    ],
+    "primary_metric_summary": {
+      "approval_rate": {
+        "observed": 0.281102,
+        "expected": 0.799873,
+        "absolute_delta": -0.518771,
+        "percent_delta": -64.86
+      },
+      "fraud_rate_bps": {
+        "observed": 103.615534,
+        "expected": 63.475133,
+        "absolute_delta": 40.140401,
+        "percent_delta": 63.24
+      },
+      "risk_decline_rate": {
+        "observed": 0.195391,
+        "expected": 0.077996,
+        "absolute_delta": 0.117395,
+        "percent_delta": 150.51
+      },
+      "technical_decline_rate": {
+        "observed": 0.118146,
+        "expected": 0.003355,
+        "absolute_delta": 0.114791,
+        "percent_delta": 3421.44
+      }
+    },
+    "before_during_after": {
+      "duration_hours": 805,
+      "clipped_periods": [
+        "before",
+        "after"
+      ],
+      "before": {
+        "txn_count": 3574628,
+        "approval_rate": 0.861014,
+        "decline_rate": 0.139022,
+        "fraud_rate_bps": 17.3868,
+        "avg_ticket_size": 114.17,
+        "technical_decline_rate": 0.01806,
+        "risk_decline_rate": 0.069561,
+        "account_decline_rate": 0.051401,
+        "decline_code_mix": {
+          "05": 0.3004,
+          "51": 0.1992,
+          "59": 0.1,
+          "54": 0.0804,
+          "91": 0.0796,
+          "14": 0.0702,
+          "61": 0.0599,
+          "96": 0.0503,
+          "65": 0.0401,
+          "41": 0.0199
+        },
+        "window": {
+          "start": "2026-05-01 00:00:00",
+          "end": "2026-05-21 23:00:00"
+        }
+      },
+      "during": {
+        "txn_count": 5719809,
+        "approval_rate": 0.848162,
+        "decline_rate": 0.151903,
+        "fraud_rate_bps": 18.1792,
+        "avg_ticket_size": 112.94,
+        "technical_decline_rate": 0.024309,
+        "risk_decline_rate": 0.075286,
+        "account_decline_rate": 0.052309,
+        "decline_code_mix": {
+          "05": 0.2914,
+          "51": 0.1778,
+          "59": 0.1147,
+          "91": 0.099,
+          "14": 0.0772,
+          "54": 0.0714,
+          "96": 0.061,
+          "61": 0.0535,
+          "65": 0.036,
+          "41": 0.018
+        },
+        "window": {
+          "start": "2026-05-22 00:00:00",
+          "end": "2026-06-24 12:00:00"
+        }
+      },
+      "after": {
+        "txn_count": 302276,
+        "approval_rate": 0.860944,
+        "decline_rate": 0.139141,
+        "fraud_rate_bps": 17.4021,
+        "avg_ticket_size": 114.25,
+        "technical_decline_rate": 0.018377,
+        "risk_decline_rate": 0.069271,
+        "account_decline_rate": 0.051493,
+        "decline_code_mix": {
+          "05": 0.2988,
+          "51": 0.1996,
+          "59": 0.0996,
+          "91": 0.0805,
+          "54": 0.0787,
+          "14": 0.0713,
+          "61": 0.0605,
+          "96": 0.0516,
+          "65": 0.0389,
+          "41": 0.0205
+        },
+        "window": {
+          "start": "2026-06-24 13:00:00",
+          "end": "2026-06-25 23:00:00"
+        }
+      }
+    },
+    "decline_code_evidence": {
+      "total_decline_count": 868858,
+      "top_codes": [
+        {
+          "code": "05",
+          "count": 253203,
+          "share": 0.2914,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "51",
+          "count": 154491,
+          "share": 0.1778,
+          "family": "account_card"
+        },
+        {
+          "code": "59",
+          "count": 99665,
+          "share": 0.1147,
+          "family": "risk_fraud"
+        },
+        {
+          "code": "91",
+          "count": 86037,
+          "share": 0.099,
+          "family": "technical"
+        },
+        {
+          "code": "14",
+          "count": 67058,
+          "share": 0.0772,
+          "family": "account_card"
+        }
+      ],
+      "family_shares": {
+        "account_card": 0.3444,
+        "risk_fraud": 0.4956,
+        "technical": 0.16
+      },
+      "dominant_family": "risk_fraud",
+      "family_definitions": {
+        "technical": [
+          "68",
+          "91",
+          "96"
+        ],
+        "risk_fraud": [
+          "05",
+          "59",
+          "61",
+          "62",
+          "65"
+        ],
+        "account_card": [
+          "14",
+          "41",
+          "43",
+          "51",
+          "54"
+        ]
+      }
+    },
+    "segment_evidence": [
+      {
+        "segment": {
+          "mcc": "7995",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "technical_decline_rate",
+        "observed": 0.157895,
+        "expected": 0.030303,
+        "deviation_pct": 421.05,
+        "zscore": 90.88,
+        "window": {
+          "start": "2026-05-22 10:00:00",
+          "end": "2026-05-22 10:00:00"
+        },
+        "why_included": "Rank 1 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5732",
+          "country": "SA",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "3DS"
+        },
+        "metric": "risk_decline_rate",
+        "observed": 0.138889,
+        "expected": 0.030303,
+        "deviation_pct": 358.33,
+        "zscore": 82.177,
+        "window": {
+          "start": "2026-05-25 20:00:00",
+          "end": "2026-05-25 20:00:00"
+        },
+        "why_included": "Rank 2 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "SA",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.279859,
+        "expected": 0.798099,
+        "deviation_pct": -64.93,
+        "zscore": -71.873,
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-15 00:00:00"
+        },
+        "why_included": "Rank 3 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "7995",
+          "country": "SA",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "risk_decline_rate",
+        "observed": 0.163265,
+        "expected": 0.047619,
+        "deviation_pct": 242.86,
+        "zscore": 70.437,
+        "window": {
+          "start": "2026-05-22 10:00:00",
+          "end": "2026-05-22 10:00:00"
+        },
+        "why_included": "Rank 4 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.282323,
+        "expected": 0.799247,
+        "deviation_pct": -64.68,
+        "zscore": -60.967,
+        "window": {
+          "start": "2026-06-16 05:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 5 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "SA",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.281515,
+        "expected": 0.799333,
+        "deviation_pct": -64.78,
+        "zscore": -60.905,
+        "window": {
+          "start": "2026-06-16 06:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 6 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "AE",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.278477,
+        "expected": 0.798326,
+        "deviation_pct": -65.12,
+        "zscore": -59.465,
+        "window": {
+          "start": "2026-06-15 05:00:00",
+          "end": "2026-06-16 00:00:00"
+        },
+        "why_included": "Rank 7 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.285835,
+        "expected": 0.811167,
+        "deviation_pct": -64.76,
+        "zscore": -54.775,
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-15 00:00:00"
+        },
+        "why_included": "Rank 8 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "US",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.279329,
+        "expected": 0.798958,
+        "deviation_pct": -65.04,
+        "zscore": -49.462,
+        "window": {
+          "start": "2026-06-15 00:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 9 of 134 supporting segment anomalies by |z-score|."
+      },
+      {
+        "segment": {
+          "mcc": "5967",
+          "country": "SG",
+          "channel": "ecom",
+          "card_present_flag": false,
+          "auth_type": "non-3DS"
+        },
+        "metric": "approval_rate",
+        "observed": 0.279181,
+        "expected": 0.802818,
+        "deviation_pct": -65.22,
+        "zscore": -49.095,
+        "window": {
+          "start": "2026-06-16 05:00:00",
+          "end": "2026-06-16 23:00:00"
+        },
+        "why_included": "Rank 10 of 134 supporting segment anomalies by |z-score|."
+      }
+    ],
+    "control_comparison": {
+      "type": "none",
+      "interpretation": "No targeted control comparison computed for unclassified/minor signals."
+    },
+    "supporting_anomaly_ids": [
+      "ANOM-0001-RD",
+      "ANOM-0002-RD",
+      "ANOM-0003-RD",
+      "ANOM-0004-RD",
+      "ANOM-0006-TD",
+      "ANOM-0007-RD",
+      "ANOM-0008-RD",
+      "ANOM-0009-RD",
+      "ANOM-0010-RD",
+      "ANOM-0011-TD",
+      "ANOM-0013-TD",
+      "ANOM-0020-TD",
+      "ANOM-0022-TD",
+      "ANOM-0023-RD",
+      "ANOM-0024-RD",
+      "ANOM-0025-RD",
+      "ANOM-0026-RD",
+      "ANOM-0027-RD",
+      "ANOM-0028-RD",
+      "ANOM-0029-RD",
+      "ANOM-0032-RD",
+      "ANOM-0033-RD",
+      "ANOM-0034-RD",
+      "ANOM-0035-RD",
+      "ANOM-0037-RD",
+      "ANOM-0038-RD",
+      "ANOM-0039-RD",
+      "ANOM-0040-RD",
+      "ANOM-0041-TD",
+      "ANOM-0044-TD",
+      "ANOM-0045-RD",
+      "ANOM-0046-RD",
+      "ANOM-0047-RD",
+      "ANOM-0048-RD",
+      "ANOM-0051-TD",
+      "ANOM-0052-RD",
+      "ANOM-0053-RD",
+      "ANOM-0054-RD",
+      "ANOM-0055-RD",
+      "ANOM-0056-TD",
+      "ANOM-0058-AR",
+      "ANOM-0060-TD",
+      "ANOM-0062-RD",
+      "ANOM-0067-TD",
+      "ANOM-0068-TD",
+      "ANOM-0071-RD",
+      "ANOM-0077-RD",
+      "ANOM-0078-RD",
+      "ANOM-0082-RD",
+      "ANOM-0093-RD",
+      "ANOM-0094-RD",
+      "ANOM-0097-TD",
+      "ANOM-0103-RD",
+      "ANOM-0106-RD",
+      "ANOM-0107-RD",
+      "ANOM-0108-RD",
+      "ANOM-0109-TD",
+      "ANOM-0112-TD",
+      "ANOM-0115-RD",
+      "ANOM-0116-RD",
+      "ANOM-0118-TD",
+      "ANOM-0119-TD",
+      "ANOM-0121-TD",
+      "ANOM-0122-RD",
+      "ANOM-0123-RD",
+      "ANOM-0124-RD",
+      "ANOM-0125-RD",
+      "ANOM-0126-RD",
+      "ANOM-0127-TD",
+      "ANOM-0129-TD",
+      "ANOM-0130-RD",
+      "ANOM-0131-RD",
+      "ANOM-0132-RD",
+      "ANOM-0136-RD",
+      "ANOM-0138-AR",
+      "ANOM-0139-AR",
+      "ANOM-0140-AR",
+      "ANOM-0142-TD",
+      "ANOM-0143-TD",
+      "ANOM-0144-RD",
+      "ANOM-0152-AR",
+      "ANOM-0153-AR",
+      "ANOM-0154-AR",
+      "ANOM-0155-RD",
+      "ANOM-0163-AR",
+      "ANOM-0167-AR",
+      "ANOM-0168-AR",
+      "ANOM-0169-AR",
+      "ANOM-0174-AR",
+      "ANOM-0177-AR",
+      "ANOM-0178-RD",
+      "ANOM-0186-FR",
+      "ANOM-0187-FR",
+      "ANOM-0198-TD",
+      "ANOM-0235-TD",
+      "ANOM-0239-TD",
+      "ANOM-0240-TD",
+      "ANOM-0241-TD",
+      "ANOM-0247-TD",
+      "ANOM-0274-TD",
+      "ANOM-0293-TD",
+      "ANOM-0303-TD",
+      "ANOM-0304-TD",
+      "ANOM-0307-TD",
+      "ANOM-0315-TD",
+      "ANOM-0340-TD",
+      "ANOM-0343-TD",
+      "ANOM-0344-TD",
+      "ANOM-0348-TD",
+      "ANOM-0351-FR",
+      "ANOM-0352-FR",
+      "ANOM-0387-TD",
+      "ANOM-0392-TD",
+      "ANOM-0401-RD",
+      "ANOM-0407-RD",
+      "ANOM-0408-RD",
+      "ANOM-0409-RD",
+      "ANOM-0410-FR",
+      "ANOM-0411-FR",
+      "ANOM-0412-RD",
+      "ANOM-0413-RD",
+      "ANOM-0414-RD",
+      "ANOM-0415-RD",
+      "ANOM-0416-RD",
+      "ANOM-0417-RD",
+      "ANOM-0418-RD",
+      "ANOM-0419-RD",
+      "ANOM-0420-RD",
+      "ANOM-0421-RD",
+      "ANOM-0422-RD",
+      "ANOM-0423-RD",
+      "ANOM-0424-RD",
+      "ANOM-0425-RD",
+      "ANOM-0036-RD"
+    ],
+    "allowed_root_causes": [
+      "issuer_processor_outage",
+      "card_testing_fraud_attack",
+      "three_ds_failure",
+      "benign_volume_spike",
+      "unknown"
+    ],
+    "evidence_notes": [
+      "risk_fraud decline codes dominate the incident window (49.6% of declines).",
+      "Transaction volume increased 60.0% during the incident window vs the preceding comparable period.",
+      "Approval rate decreased 1.5% during the incident window vs the preceding comparable period.",
+      "Fraud rate (bps) increased 4.6% during the incident window vs the preceding comparable period.",
+      "These signals were not concentrated enough in time or segment to match a known root-cause pattern; retained for transparency, not prioritized for demo diagnosis."
+    ],
+    "data_limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis.",
+      "The before, after comparison period was clipped to the available dataset range and covers less history than the incident window's own duration."
+    ],
+    "llm_grounding_rules": [
+      "Use only the figures and facts contained in this evidence pack.",
+      "Do not invent metrics, decline codes, dates, countries, MCCs, or recommended actions not present here.",
+      "If the evidence is insufficient to support a conclusion, say so explicitly rather than guessing.",
+      "Clearly separate factual, evidence-backed statements from any inference or assumption.",
+      "The root cause you name must be one of the values in allowed_root_causes."
+    ]
+  }
+]

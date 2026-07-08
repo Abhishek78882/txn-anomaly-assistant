@@ -1,0 +1,128 @@
+[
+  {
+    "incident_id": "I-001",
+    "root_cause": "issuer_processor_outage",
+    "confidence": "high",
+    "executive_summary": "A widespread technical decline spike occurred between 2026-06-08 09:00:00 and 2026-06-08 14:00:00. The approval rate decreased by 54.94%, while the technical decline rate increased by 2958.3%. Technical decline codes 91 and 96 accounted for 84.9% of all declines, impacting 108 segments across multiple countries, MCCs, and both e-commerce and POS channels.",
+    "key_evidence": [
+      "The approval rate decreased by 54.94% from an expected 0.861495 to an observed 0.388222 during 2026-06-08 09:00:00 to 2026-06-08 14:00:00.",
+      "The technical decline rate increased by 2958.3% from an expected 0.016985 to an observed 0.519463 during the incident window.",
+      "Technical decline codes 91 (54.88%) and 96 (30.02%) were the most frequent decline codes, comprising 84.9% of all declines during the incident.",
+      "The incident affected 108 segments across countries AE, GB, IN, SA, SG, US, MCCs 4511, 5411, 5732, 5812, 5967, 7995, and both ecom and pos channels.",
+      "100.0% of all segments (108 of 108) showed a simultaneous technical-decline spike.",
+      "The fraud rate (bps) decreased by 63.9% during the incident window compared to the preceding period.",
+      "Transaction volume increased 189.6% during the incident window compared to the preceding comparable period."
+    ],
+    "recommended_actions": [
+      "Escalate immediately to the issuer/processor for investigation of a potential outage.",
+      "Monitor technical decline rates for codes 91 and 96 for recovery.",
+      "Consider enabling auto-retry logic for transactions declined with codes 91 and 96, as these are soft declines."
+    ],
+    "assumptions": [],
+    "limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis."
+    ],
+    "source": "gemini",
+    "verifier_warnings": []
+  },
+  {
+    "incident_id": "I-002",
+    "root_cause": "card_testing_fraud_attack",
+    "confidence": "high",
+    "executive_summary": "A card-testing fraud attack was detected from 2026-06-15 00:00:00 to 2026-06-16 23:00:00, primarily affecting MCC 5967 for ecom non-3DS transactions across six countries. During this period, transaction count increased by 299.87%, fraud rate (bps) rose by 148.19%, and risk decline rate surged by 400.57%. The dominant decline codes were 59 (40.28%) and 05 (30.0%), both categorized as risk/fraud.",
+    "key_evidence": [
+      "The incident occurred from 2026-06-15 00:00:00 to 2026-06-16 23:00:00.",
+      "Affected segments include ecom non-3DS transactions for MCC 5967 in countries AE, GB, IN, SA, SG, US.",
+      "During the incident, transaction count increased from 12979 to 75993, representing a 485.5% increase compared to the preceding period.",
+      "The approval rate decreased by 65.0% during the incident, from 0.79847 to 0.279857.",
+      "The fraud rate (bps) increased by 57.9% during the incident, from 62.6719 to 98.9565.",
+      "The average ticket size decreased from 25.73 to 3.8 during the incident.",
+      "Risk/fraud decline codes 59 (40.28%) and 05 (30.0%) were the most frequent during the incident, comprising 70.28% of all declines.",
+      "The risk decline rate increased from 0.098313 to 0.50606 during the incident.",
+      "Control comparison indicates fraud rate, risk-decline rate, and transaction volume rose sharply on MCC 5967, while other MCCs on the same channel and auth type remained near baseline."
+    ],
+    "recommended_actions": [
+      "Review and adjust fraud detection rules for MCC 5967, ecom, non-3DS transactions.",
+      "Investigate specific card BINs or IP addresses associated with the high volume of risk/fraud declines (codes 59, 05).",
+      "Consider temporary blocking or stricter authentication for suspicious card ranges or merchant IDs within the affected segments.",
+      "Do not recommend auto-retry for declines with codes 59, 05, or 14, as these indicate fraud or account issues."
+    ],
+    "assumptions": [
+      "The observed patterns of increased transaction volume, elevated fraud rates, and dominant risk/fraud declines are indicative of an attempt to validate stolen card credentials."
+    ],
+    "limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours."
+    ],
+    "source": "gemini",
+    "verifier_warnings": [
+      "Potential unsupported numeric claim: '30.0' not found in evidence pack."
+    ]
+  },
+  {
+    "incident_id": "I-003",
+    "root_cause": "benign_volume_spike",
+    "confidence": "high",
+    "executive_summary": "A significant transaction volume spike was observed for MCC 5411 (Grocery) in AE between 2026-06-12 10:00:00 and 2026-06-12 20:00:00. Transaction count increased by 151.58% compared to expected levels, and by 606.5% compared to the preceding period. Despite this surge, the approval rate remained stable (decreasing only 0.2%), and the fraud rate decreased by 100.0%, indicating a benign event rather than a fraud attack or system issue.",
+    "key_evidence": [
+      "Transaction count increased by 151.58% above expected levels during the incident window.",
+      "Overall transaction count increased from 658 before the incident to 4649 during the incident, a 606.5% increase.",
+      "The approval rate remained stable, decreasing only 0.2% from 0.899466 before the incident to 0.897957 during the incident.",
+      "The fraud rate (bps) decreased by 100.0%, from 5.0253 before the incident to 0.0 during the incident.",
+      "The affected scope includes transactions in AE, MCC 5411 (Grocery), across both ecom and pos channels, and 3DS and non-3DS authentication types.",
+      "Multiple segments within MCC 5411 and country AE showed significant transaction count deviations, with the top segment (ecom, non-3DS) showing a 181.63% deviation.",
+      "The decline code mix during the incident was dominated by 'risk_fraud' family codes (45.78% share), with code '05' (Do Not Honor) being the most frequent at 27.64% of declines."
+    ],
+    "recommended_actions": [
+      "Verify if a marketing promotion or similar benign event occurred in AE for MCC 5411 during the incident window (2026-06-12 10:00:00 to 2026-06-12 20:00:00).",
+      "Continue monitoring transaction volume and key performance indicators for the affected segments to ensure sustained stability.",
+      "No immediate action is required to block or unblock transactions, given the stable approval rates and zero fraud rate during the spike."
+    ],
+    "assumptions": [
+      "The observed transaction volume increase is due to a benign event such as a promotional campaign, as suggested by the stable approval rate and zero fraud rate."
+    ],
+    "limitations": [
+      "All data provided is synthetic; base rates and injected anomaly parameters are POC assumptions.",
+      "Fraud rate (bps) in this analysis is a count-based proxy, not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window (2026-06-12 10:00:00 to 2026-06-12 20:00:00) may be narrower than the originally injected event window."
+    ],
+    "source": "gemini",
+    "verifier_warnings": []
+  },
+  {
+    "incident_id": "I-004",
+    "root_cause": "three_ds_failure",
+    "confidence": "high",
+    "executive_summary": "An anomaly affecting Singapore e-commerce 3DS transactions occurred from 2026-06-20 11:00:00 to 2026-06-20 20:00:00. The approval rate for these transactions dropped by 50.07% from an expected 0.767601 to an observed 0.383226, while the risk decline rate increased by 360.13%. This deterioration is isolated to the 3DS cohort, as non-3DS e-commerce and POS transactions in Singapore remained stable.",
+    "key_evidence": [
+      "The overall approval rate for affected transactions decreased by 50.07% from an expected 0.767601 to an observed 0.383226 during the incident window.",
+      "The overall risk decline rate for affected transactions increased by 360.13% from an expected 0.112121 to an observed 0.515909 during the incident window.",
+      "The incident affected e-commerce 3DS transactions in Singapore (SG) across MCCs 4511, 5411, 5732, 5812, 5967, and 7995.",
+      "During the incident, 83.25% of all declines were from the risk_fraud family, with top decline codes being 65 (42.93%), 05 (30.47%), and 59 (9.84%).",
+      "The approval rate for SG ecom 3DS transactions during the incident was 0.386415, significantly lower than SG ecom non-3DS (0.836912) and SG POS (0.920092) transactions.",
+      "The fraud rate (bps) for affected transactions decreased by 100.0% during the incident window compared to the preceding period.",
+      "Transaction volume increased by 131.6% during the incident window compared to the preceding comparable period."
+    ],
+    "recommended_actions": [
+      "Investigate the 3DS/ACS provider for Singapore e-commerce transactions for potential outages or misconfigurations.",
+      "Review and potentially adjust retry logic for technical declines (e.g., 91, 96) for affected 3DS transactions.",
+      "Monitor approval rates and risk decline rates for Singapore e-commerce 3DS transactions to confirm resolution."
+    ],
+    "assumptions": [
+      "The observed increase in risk declines and 100% decrease in fraud rate are a consequence of 3DS failures preventing transactions from reaching full fraud evaluation or causing misclassification of declines."
+    ],
+    "limitations": [
+      "All data is synthetic; base rates and injected anomaly parameters are POC assumptions, not real issuer figures.",
+      "fraud_rate_bps in this POC is a count-based proxy (fraud_count / txn_count * 10,000), not the value-based, chargeback-confirmed measure used in production.",
+      "The detected incident window can be narrower than the originally injected window because the persistence and magnitude gates trim weaker edge hours.",
+      "other_minor_signals are retained in the data for transparency but are not prioritized for demo diagnosis.",
+      "The 'before and after' comparison window overlaps the originally injected incident window (2026-06-20 08:00:00 to 2026-06-20 23:00:00), so it is not a fully clean baseline \n\u2014 the detected window was narrower than the injected one, and the trimmed edge hours fall into this comparison period."
+    ],
+    "source": "gemini",
+    "verifier_warnings": []
+  }
+]

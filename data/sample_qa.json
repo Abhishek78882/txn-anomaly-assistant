@@ -1,0 +1,7 @@
+{
+  "incident_id": "I-004",
+  "question": "Why is this likely a 3DS issue and not a general outage?",
+  "answer": "This is likely a 3DS issue, not a general outage, because the approval rate deterioration is isolated to 3DS transactions in Singapore e-commerce. The overall approval rate for affected SG ecom 3DS transactions during the incident was 0.386415. In contrast, SG ecom non-3DS transactions maintained a significantly higher approval rate of 0.836912, and SG POS transactions had an approval rate of 0.920092 during the same period. This indicates that the issue specifically impacted the 3DS authentication flow rather than the issuer's core processing or the country's transaction environment as a whole. All affected segments explicitly show \"auth_type\": \"3DS\".",
+  "source": "gemini",
+  "verifier_warnings": []
+}
