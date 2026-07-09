@@ -87,17 +87,17 @@ def _load_json(path: str) -> list:
         return json.load(f)
 
 
-def load_incidents() -> list[dict]:
-    return _load_json(INCIDENTS_PATH)
+def load_incidents(path: Optional[str] = None) -> list[dict]:
+    return _load_json(path or INCIDENTS_PATH)
 
 
-def load_anomaly_index() -> dict:
-    anomalies = _load_json(ANOMALIES_PATH)
+def load_anomaly_index(path: Optional[str] = None) -> dict:
+    anomalies = _load_json(path or ANOMALIES_PATH)
     return {a["anomaly_id"]: a for a in anomalies}
 
 
-def load_ivd_by_incident() -> dict:
-    ivd = _load_json(INJECTED_VS_DETECTED_PATH)
+def load_ivd_by_incident(path: Optional[str] = None) -> dict:
+    ivd = _load_json(path or INJECTED_VS_DETECTED_PATH)
     return {r["matched_incident_id"]: r for r in ivd if r.get("matched_incident_id")}
 
 
@@ -552,12 +552,23 @@ def build_evidence_pack(
     }
 
 
-def build_all_evidence_packs() -> tuple[list[dict], list[str]]:
-    incidents = load_incidents()
-    anomaly_index = load_anomaly_index()
-    ivd_by_incident = load_ivd_by_incident()
+def build_all_evidence_packs(
+    transactions_path: Optional[str] = None,
+    incidents_path: Optional[str] = None,
+    anomalies_path: Optional[str] = None,
+    ivd_path: Optional[str] = None,
+) -> tuple[list[dict], list[str]]:
+    """
+    All path arguments are optional and default to the standard data/*.json
+    files (unchanged CLI behavior). Pass overrides to build evidence packs
+    for an alternate dataset (e.g. an uploaded one) without touching the
+    default files.
+    """
+    incidents = load_incidents(incidents_path)
+    anomaly_index = load_anomaly_index(anomalies_path)
+    ivd_by_incident = load_ivd_by_incident(ivd_path)
 
-    df = load_transactions()
+    df = load_transactions(transactions_path)
     total_segment_count = int(df.groupby(SEGMENT_COLS).ngroups)
     df_min, df_max = df["timestamp"].min(), df["timestamp"].max()
 

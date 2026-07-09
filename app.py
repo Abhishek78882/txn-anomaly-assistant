@@ -2,29 +2,52 @@
 app.py — Streamlit demo for the Transaction Anomaly Detection &
 Diagnostic Assistant.
 
-This app only reads pre-computed JSON outputs (detection results, evidence
-packs, diagnoses) and calls the diagnosis/Q&A functions in src.llm_diagnosis,
-which themselves only ever see evidence packs — never raw transactions. This
-file adds no detection or evidence logic of its own; it is a display + Q&A
-layer, organized into tabs: Overview, Diagnosis, Evidence, Analyst Copilot,
-and Architecture.
+This app is a display + chat layer only: it reads pre-computed JSON outputs
+(detection results, evidence packs, diagnoses) and calls the pipeline/Q&A
+functions in src.detection, src.evidence, and src.llm_diagnosis, which
+themselves either compute deterministically or only ever see evidence packs
+— never raw transactions passed to an LLM. No detection thresholds, scoring
+math, or evidence-pack schema live here.
+
+Flow: a landing screen offers either the built-in demo or an "Upload Demo
+Dataset" flow (a prepared CSV in the known hourly-aggregate schema only,
+validated and run through the existing pipeline into upload-specific output
+paths, never overwriting the default demo files). Both paths lead to the
+same dashboard: Overview, Diagnosis, Evidence, Ask Jerry, and Architecture
+tabs.
 
 Run:
   streamlit run app.py
 """
 
 import json
+import os
 from typing import Optional
 
 import pandas as pd
 import streamlit as st
 
 from src.config import (
+    DATA_QUALITY_SUMMARY_PATH,
     DETECTION_SUMMARY_PATH,
     INJECTED_VS_DETECTED_PATH,
     DIAGNOSES_PATH,
+    INCIDENTS_PATH,
+    TRANSACTIONS_PATH,
+    EVIDENCE_PACKS_PATH,
+    UPLOAD_DIR,
+    UPLOAD_TRANSACTIONS_PATH,
+    UPLOAD_ANOMALIES_PATH,
+    UPLOAD_INCIDENTS_PATH,
+    UPLOAD_INJECTED_VS_DETECTED_PATH,
+    UPLOAD_DETECTION_SUMMARY_PATH,
+    UPLOAD_EVIDENCE_PACKS_PATH,
+    DEMO_UPLOAD_CSV_PATH,
 )
-from src.evidence import load_incidents
+from src.data_gen import validate as validate_transactions_df
+from src.detection import run_detection_pipeline
+from src.evidence import load_incidents, build_all_evidence_packs
+from src.analytics_tools import load_transactions, invalidate_cache, SEGMENT_COLS
 from src.llm_diagnosis import (
     GEMINI_API_KEY,
     get_evidence_pack,
@@ -33,7 +56,45 @@ from src.llm_diagnosis import (
 )
 
 # ---------------------------------------------------------------------------
-# Data loading (cached — these files are static within a session)
+# Default dataset paths (never written to by the upload flow)
+# ---------------------------------------------------------------------------
+
+DEFAULT_PATHS = {
+    "incidents": INCIDENTS_PATH,
+    "detection_summary": DETECTION_SUMMARY_PATH,
+    "injected_vs_detected": INJECTED_VS_DETECTED_PATH,
+    "diagnoses": DIAGNOSES_PATH,
+    "evidence_packs": EVIDENCE_PACKS_PATH,
+    "transactions": TRANSACTIONS_PATH,
+}
+
+UPLOAD_PATHS = {
+    "incidents": UPLOAD_INCIDENTS_PATH,
+    "detection_summary": UPLOAD_DETECTION_SUMMARY_PATH,
+    "injected_vs_detected": UPLOAD_INJECTED_VS_DETECTED_PATH,
+    "diagnoses": None,  # uploaded incidents never have a pre-computed diagnosis
+    "evidence_packs": UPLOAD_EVIDENCE_PACKS_PATH,
+    "transactions": UPLOAD_TRANSACTIONS_PATH,
+}
+
+EXPECTED_UPLOAD_COLUMNS = [
+    "timestamp", "mcc", "mcc_name", "country", "channel", "card_present_flag",
+    "auth_type", "txn_count", "approved_count", "declined_count", "approval_rate",
+    "decline_rate", "decline_reason_distribution", "fraud_count", "fraud_rate_bps",
+    "txn_amount", "avg_ticket_size",
+]
+
+
+def active_paths() -> dict:
+    if st.session_state.get("active_dataset") == "uploaded":
+        return UPLOAD_PATHS
+    return DEFAULT_PATHS
+
+
+# ---------------------------------------------------------------------------
+# Data loading (cached — st.cache_data keys on the path argument itself, so
+# switching between the default dataset and an uploaded one automatically
+# reads fresh data instead of serving a stale cached result)
 # ---------------------------------------------------------------------------
 
 def _load_json(path: str):
@@ -42,26 +103,42 @@ def _load_json(path: str):
 
 
 @st.cache_data
-def cached_incidents():
-    return load_incidents()
+def cached_incidents(path: str):
+    return load_incidents(path)
 
 
 @st.cache_data
-def cached_detection_summary():
-    return _load_json(DETECTION_SUMMARY_PATH)
+def cached_detection_summary(path: str):
+    return _load_json(path)
 
 
 @st.cache_data
-def cached_injected_vs_detected():
-    return _load_json(INJECTED_VS_DETECTED_PATH)
+def cached_injected_vs_detected(path: str):
+    return _load_json(path)
 
 
 @st.cache_data
-def cached_diagnoses():
+def cached_diagnoses(path: Optional[str]):
+    if not path:
+        return []
     try:
-        return _load_json(DIAGNOSES_PATH)
+        return _load_json(path)
     except FileNotFoundError:
         return []
+
+
+@st.cache_data
+def cached_data_quality_summary(path: str):
+    try:
+        return _load_json(path)
+    except FileNotFoundError:
+        return {}
+
+
+@st.cache_data
+def cached_sample_csv_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
 
 
 # ---------------------------------------------------------------------------
@@ -189,16 +266,19 @@ def build_incident_overview_table(incidents: list) -> pd.DataFrame:
             "Title": inc["title"],
             "Root cause": _humanize(inc.get("candidate_cause_flag", "")),
             "Severity": (inc.get("severity") or "").title(),
-            "Status": _humanize(inc.get("status", "")),
             "Window": f"{inc['window']['start']} to {inc['window']['end']}",
+            "Status": _humanize(inc.get("status", "")),
         })
     return pd.DataFrame(rows)
 
 
-PROMO_STATUS_LABELS = {
-    "suppressed_or_low_severity": ("success", "Correctly suppressed (no false alarm)"),
-    "false_alarm_risk": ("warning", "False alarm raised on the benign promo window"),
-}
+def _recall_display(detection_summary: dict) -> str:
+    recall = detection_summary.get("ground_truth_recall", {})
+    total_gt = recall.get("total_gt_non_promo", 0)
+    if not total_gt:
+        return "n/a"
+    return f"{recall.get('detected', 'n/a')}/{total_gt} ({recall.get('recall_pct', 'n/a')}%)"
+
 
 CAUSE_DISPLAY_ORDER = [
     "issuer_processor_outage",
@@ -208,19 +288,33 @@ CAUSE_DISPLAY_ORDER = [
     "other_minor_signals",
 ]
 
+SHORT_CAUSE_LABEL = {
+    "issuer_processor_outage": "Processor Outage",
+    "card_testing_fraud_attack": "Card Testing Fraud",
+    "three_ds_failure": "3DS Failure",
+    "benign_volume_spike": "Promo Spike",
+    "other_minor_signals": "Needs Review",
+}
+
 
 def _cause_sort_key(inc: dict) -> int:
     cause = inc.get("candidate_cause_flag", "")
     return CAUSE_DISPLAY_ORDER.index(cause) if cause in CAUSE_DISPLAY_ORDER else len(CAUSE_DISPLAY_ORDER)
 
 
+def build_short_incident_label(inc: dict) -> str:
+    cause = inc.get("candidate_cause_flag", "")
+    short_cause = SHORT_CAUSE_LABEL.get(cause, _humanize(cause))
+    severity = (inc.get("severity") or "").title() or "Unknown"
+    return f"{inc['incident_id']} | {short_cause} | {severity}"
+
+
 SEVERITY_BADGE_COLOR = {"high": "red", "medium": "orange", "low": "gray", "investigate": "blue"}
-SOURCE_BADGE_COLOR = {"gemini": "green", "fallback": "gray"}
-SOURCE_DISPLAY = {"gemini": "Gemini", "fallback": "Fallback"}
+SOURCE_BADGE_COLOR = {"gemini": "green", "fallback": "gray", "precomputed": "gray"}
 
 
 # ---------------------------------------------------------------------------
-# Analyst Copilot: quick questions per candidate cause + general-app guard
+# Ask Jerry: quick questions per candidate cause, intro, general-app guard
 # ---------------------------------------------------------------------------
 
 QUICK_QUESTIONS = {
@@ -243,7 +337,7 @@ QUICK_QUESTIONS = {
         "What should the issuer check next?",
     ],
     "benign_volume_spike": [
-        "Why was this not treated as a high-severity incident?",
+        "Why was this not treated as high severity?",
         "Did fraud move with the volume spike?",
         "What makes this look benign?",
     ],
@@ -256,22 +350,29 @@ DEFAULT_QUICK_QUESTIONS = [
     "What should the analyst check next?",
 ]
 
+JERRY_INTRO = (
+    "Hi, I'm Jerry. I can help you understand this selected incident using only its evidence pack. "
+    "Ask me what changed, why it happened, or what the operations team should check next."
+)
+
 GENERAL_APP_GUARD_PHRASES = [
     "how does this app work",
     "how does the app work",
     "how does this tool work",
+    "how does this platform work",
     "how do you detect anomalies",
     "explain the app",
     "explain this app",
     "what is this tool",
     "what is this app",
     "what does this app do",
+    "what are these tabs",
 ]
 
 GENERAL_APP_GUARD_REPLY = (
-    "This copilot is scoped to the selected incident. For how the app works: Python detects "
-    "anomalies, groups alerts, builds evidence packs, and Gemini explains the selected evidence. "
-    "Open the Architecture tab for the full flow."
+    "Jerry is scoped to the selected incident. At a high level, Python loads transaction "
+    "aggregates, detects anomalies, groups related alerts, builds evidence packs, and Jerry "
+    "explains the selected evidence. Open the Architecture tab for the full design."
 )
 
 
@@ -285,33 +386,328 @@ def _render_assistant_message(content: str, source: Optional[str], verifier_warn
     if source:
         st.caption(f"Source: {source}")
     if verifier_warnings:
-        st.caption(
-            "Numeric verifier: checks whether generated numeric claims are supported by the evidence pack."
-        )
-        with st.expander("Verifier notes"):
+        with st.expander("Grounding check"):
+            st.caption("Checks whether generated numeric claims are supported by the evidence pack.")
             for w in verifier_warnings:
                 st.write(w)
 
 
+def _reset_session_dataset_state() -> None:
+    """Clear chat/diagnosis session state tied to incident IDs. Both the
+    default and an uploaded dataset reuse the same I-001, I-002, ... IDs, so
+    this must run on every dataset switch to avoid a stale chat or an
+    on-demand diagnosis from one dataset leaking into the other."""
+    st.session_state.chat_histories = {}
+    for key in list(st.session_state.keys()):
+        if key.startswith("diagnosis::"):
+            del st.session_state[key]
+
+
 # ---------------------------------------------------------------------------
-# Page setup
+# Upload Demo Dataset — schema coercion, validation, pipeline execution
+# ---------------------------------------------------------------------------
+
+def _coerce_uploaded_df(raw_df: pd.DataFrame) -> pd.DataFrame:
+    df = raw_df.copy()
+    if "timestamp" in df.columns:
+        df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
+    int_cols = ("txn_count", "approved_count", "declined_count", "fraud_count")
+    for col in int_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    float_cols = ("approval_rate", "decline_rate", "fraud_rate_bps", "txn_amount", "avg_ticket_size")
+    for col in float_cols:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    if "card_present_flag" in df.columns and df["card_present_flag"].dtype != bool:
+        df["card_present_flag"] = (
+            df["card_present_flag"].astype(str).str.strip().str.lower().map(
+                {"true": True, "false": False, "1": True, "0": False}
+            )
+        )
+    for col in ("mcc", "mcc_name", "country", "channel", "auth_type", "decline_reason_distribution"):
+        if col in df.columns:
+            df[col] = df[col].astype(str)
+    return df
+
+
+def _validate_upload_schema(df: pd.DataFrame) -> list[str]:
+    errors = []
+    missing = [c for c in EXPECTED_UPLOAD_COLUMNS if c not in df.columns]
+    if missing:
+        errors.append(f"Missing required columns: {', '.join(missing)}.")
+        return errors
+
+    if df["timestamp"].isna().any():
+        errors.append("Some 'timestamp' values could not be parsed as dates.")
+    if df["card_present_flag"].isna().any():
+        errors.append("Some 'card_present_flag' values could not be interpreted as true/false.")
+    numeric_cols = (
+        "txn_count", "approved_count", "declined_count", "fraud_count",
+        "approval_rate", "decline_rate", "fraud_rate_bps", "txn_amount", "avg_ticket_size",
+    )
+    for col in numeric_cols:
+        if df[col].isna().any():
+            errors.append(f"Column '{col}' has missing or non-numeric values.")
+    return errors
+
+
+PROCESSING_ANALYSIS_STEPS = [
+    "Validating hourly issuer transaction schema",
+    "Building same-hour-of-week baselines for each segment",
+    "Checking approval-rate, decline-rate, fraud-rate, and volume shifts",
+    "Applying volume, magnitude, and persistence guards to reduce false positives",
+    "Grouping segment-level alerts into analyst-friendly incidents",
+    "Building evidence packs for Jerry to explain",
+]
+
+
+def _run_upload_pipeline(raw_df: pd.DataFrame) -> dict:
+    """
+    Validate an uploaded/sample dataframe and, if valid, run the existing
+    detection -> incident-grouping -> evidence-pack pipeline over it,
+    writing outputs only to the upload-specific data/upload_demo/ paths.
+    Raises ValueError with a clear message on validation failure; never
+    touches the default demo's committed files.
+    """
+    df = _coerce_uploaded_df(raw_df)
+
+    schema_errors = _validate_upload_schema(df)
+    if schema_errors:
+        raise ValueError("Schema validation failed: " + " ".join(schema_errors))
+
+    for col in ("txn_count", "approved_count", "declined_count", "fraud_count"):
+        df[col] = df[col].astype("int64")
+
+    checks = validate_transactions_df(df)
+    if not checks.get("all_pass"):
+        failed = [name for name, ok in checks.items() if name != "all_pass" and not ok]
+        raise ValueError("Data quality checks failed: " + ", ".join(failed))
+
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    df.to_parquet(UPLOAD_TRANSACTIONS_PATH, index=False)
+
+    invalidate_cache()
+    loaded_df = load_transactions(UPLOAD_TRANSACTIONS_PATH)
+
+    result = run_detection_pipeline(loaded_df, ground_truth=None)
+
+    with open(UPLOAD_ANOMALIES_PATH, "w") as f:
+        json.dump(result["anomalies"], f, indent=2, default=str)
+    with open(UPLOAD_INCIDENTS_PATH, "w") as f:
+        json.dump(result["incidents"], f, indent=2, default=str)
+    with open(UPLOAD_INJECTED_VS_DETECTED_PATH, "w") as f:
+        json.dump(result["injected_vs_detected"], f, indent=2)
+    with open(UPLOAD_DETECTION_SUMMARY_PATH, "w") as f:
+        json.dump(result["detection_summary"], f, indent=2)
+
+    packs, _warnings = build_all_evidence_packs(
+        transactions_path=UPLOAD_TRANSACTIONS_PATH,
+        incidents_path=UPLOAD_INCIDENTS_PATH,
+        anomalies_path=UPLOAD_ANOMALIES_PATH,
+        ivd_path=UPLOAD_INJECTED_VS_DETECTED_PATH,
+    )
+    with open(UPLOAD_EVIDENCE_PACKS_PATH, "w") as f:
+        json.dump(packs, f, indent=2, default=str)
+
+    return {
+        "label": "Uploaded demo dataset processed",
+        "steps": [
+            "File validated", "Rows loaded", "Segments monitored", "Detection complete",
+            "Segment alerts grouped", "Evidence packs generated", "Jerry ready",
+        ],
+        "counts": {
+            "Rows loaded": len(loaded_df),
+            "Segments monitored": int(loaded_df.groupby(SEGMENT_COLS).ngroups),
+            "Segment-level anomaly alerts": len(result["anomalies"]),
+            "Incidents grouped": len(result["incidents"]),
+            "High severity incidents": result["detection_summary"].get("incidents_by_severity", {}).get("high", 0),
+            "Evidence packs generated": len(packs),
+        },
+    }
+
+
+def _built_in_pipeline_status() -> dict:
+    dq = cached_data_quality_summary(DATA_QUALITY_SUMMARY_PATH)
+    summary = cached_detection_summary(DETECTION_SUMMARY_PATH)
+    evidence_packs = _load_json(EVIDENCE_PACKS_PATH)
+    return {
+        "label": "Built-in demo dataset loaded",
+        "steps": [
+            "Built-in dataset loaded", "Detection outputs loaded", "Evidence packs ready", "Jerry ready",
+        ],
+        "counts": {
+            "Rows loaded": dq.get("row_count", "n/a"),
+            "Segments monitored": dq.get("segment_count", "n/a"),
+            "Segment-level anomaly alerts": summary.get("total_segment_anomalies", "n/a"),
+            "Incidents grouped": summary.get("total_incidents", "n/a"),
+            "High severity incidents": summary.get("incidents_by_severity", {}).get("high", 0),
+            "Evidence packs generated": len(evidence_packs),
+        },
+    }
+
+
+def render_pipeline_status(status: dict) -> None:
+    with st.container(border=True):
+        st.caption(status["label"])
+        step_cols = st.columns(len(status["steps"]))
+        for col, step in zip(step_cols, status["steps"]):
+            col.write(f"✓ {step}")
+        st.divider()
+        count_cols = st.columns(len(status["counts"]))
+        for col, (label, value) in zip(count_cols, status["counts"].items()):
+            col.metric(label, value)
+
+
+# ---------------------------------------------------------------------------
+# Screen 1: Landing
+# ---------------------------------------------------------------------------
+
+def render_landing() -> None:
+    _, center, _ = st.columns([1, 2, 1])
+    with center:
+        st.title("Transaction Anomaly Detection & Diagnostic Assistant")
+        st.subheader("Issuer-side risk operations POC")
+        st.caption("Code detects anomalies. Jerry explains evidence.")
+        st.write(
+            "Built for card issuer teams monitoring approval drops, decline spikes, "
+            "fraud concentration, and 3DS issues."
+        )
+        st.write("")
+
+        cta_col1, cta_col2 = st.columns(2)
+        with cta_col1:
+            with st.container(border=True):
+                st.markdown("**Start with built-in demo**")
+                st.caption("Open the prepared issuer-risk demo environment.")
+                if st.button("Start with built-in demo", type="primary", width="stretch"):
+                    _reset_session_dataset_state()
+                    st.session_state.active_dataset = "default"
+                    st.session_state.pipeline_status = _built_in_pipeline_status()
+                    st.session_state.stage = "dashboard"
+                    st.rerun()
+        with cta_col2:
+            with st.container(border=True):
+                st.markdown("**Upload demo dataset**")
+                st.caption("Upload the prepared synthetic issuer dataset and run the detection pipeline.")
+                if st.button("Upload demo dataset", type="secondary", width="stretch"):
+                    st.session_state.stage = "upload"
+                    st.rerun()
+
+    st.write("")
+    flow_cols = st.columns(5)
+    flow_items = (
+        "Upload / Load Data", "Detect Anomalies", "Group Incidents", "Build Evidence", "Ask Jerry"
+    )
+    for col, step in zip(flow_cols, flow_items):
+        with col:
+            with st.container(border=True):
+                st.caption(step)
+
+
+# ---------------------------------------------------------------------------
+# Screen 2: Upload Dataset
+# ---------------------------------------------------------------------------
+
+def render_upload_screen() -> None:
+    st.header("Upload demo dataset")
+    st.caption(
+        "Upload the prepared synthetic hourly issuer dataset in the project schema. "
+        "This demo does not accept arbitrary raw transaction exports."
+    )
+
+    uploaded_file = st.file_uploader("Upload CSV", type=["csv"])
+
+    with st.expander("Expected columns"):
+        st.code(", ".join(EXPECTED_UPLOAD_COLUMNS), language=None)
+
+    sample_available = os.path.exists(DEMO_UPLOAD_CSV_PATH)
+    use_sample = False
+    if sample_available:
+        sample_col1, sample_col2 = st.columns(2)
+        with sample_col1:
+            use_sample = st.button("Use the prepared demo CSV included with the repo")
+        with sample_col2:
+            st.download_button(
+                "Download sample schema CSV",
+                data=cached_sample_csv_bytes(DEMO_UPLOAD_CSV_PATH),
+                file_name="demo_upload_transactions.csv",
+                mime="text/csv",
+            )
+
+    st.caption("Running the full detection pipeline can take a few minutes for the complete demo dataset.")
+    run_clicked = st.button("Validate and run detection", type="primary")
+
+    if run_clicked or use_sample:
+        if use_sample:
+            raw_df = pd.read_csv(DEMO_UPLOAD_CSV_PATH)
+        elif uploaded_file is not None:
+            raw_df = pd.read_csv(uploaded_file)
+        else:
+            st.warning("Upload a CSV file first, or use the prepared demo CSV.")
+            raw_df = None
+
+        if raw_df is not None:
+            try:
+                with st.container(border=True):
+                    st.write("**Running issuer transaction analysis…**")
+                    for step in PROCESSING_ANALYSIS_STEPS:
+                        st.caption(f"• {step}")
+                    with st.spinner("Running issuer transaction analysis…"):
+                        status = _run_upload_pipeline(raw_df)
+                _reset_session_dataset_state()
+                st.session_state.active_dataset = "uploaded"
+                st.session_state.pipeline_status = status
+                st.session_state.stage = "dashboard"
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Upload processing failed: {exc}")
+                st.caption("The built-in demo is still available below.")
+
+    st.divider()
+    if st.button("Use built-in demo instead", type="secondary"):
+        _reset_session_dataset_state()
+        st.session_state.active_dataset = "default"
+        st.session_state.pipeline_status = _built_in_pipeline_status()
+        st.session_state.stage = "dashboard"
+        st.rerun()
+    if st.button("Back to start", type="secondary"):
+        st.session_state.stage = "landing"
+        st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Page setup / stage routing
 # ---------------------------------------------------------------------------
 
 st.set_page_config(page_title="Transaction Anomaly Detection & Diagnostic Assistant", layout="wide")
 
-st.title("Transaction Anomaly Detection & Diagnostic Assistant")
-st.caption("Issuer-side payments monitoring POC with explainable anomaly detection and grounded GenAI diagnosis.")
-st.caption("Code detects anomalies. Gemini explains evidence.")
+if "stage" not in st.session_state:
+    st.session_state.stage = "landing"
+
+if st.session_state.stage == "landing":
+    render_landing()
+    st.stop()
+
+if st.session_state.stage == "upload":
+    render_upload_screen()
+    st.stop()
+
+st.subheader("Transaction Anomaly Detection & Diagnostic Assistant")
+st.caption("Code detects anomalies. Jerry explains evidence.")
+st.caption("Demo flow: Select incident → Review diagnosis → Validate evidence → Ask Jerry")
 
 # ---------------------------------------------------------------------------
-# Load data (fail loudly but cleanly if the pipelines haven't been run)
+# Load data for the active dataset (fail loudly but cleanly if missing)
 # ---------------------------------------------------------------------------
+
+paths = active_paths()
 
 try:
-    incidents = cached_incidents()
-    detection_summary = cached_detection_summary()
-    injected_vs_detected = cached_injected_vs_detected()
-    diagnoses_by_id = {d["incident_id"]: d for d in cached_diagnoses()}
+    incidents = cached_incidents(paths["incidents"])
+    detection_summary = cached_detection_summary(paths["detection_summary"])
+    injected_vs_detected = cached_injected_vs_detected(paths["injected_vs_detected"])
+    diagnoses_by_id = {d["incident_id"]: d for d in cached_diagnoses(paths["diagnoses"])}
 except FileNotFoundError as exc:
     st.error(
         f"Missing data file: {exc}. Run the data/detection/evidence pipelines first "
@@ -320,39 +716,59 @@ except FileNotFoundError as exc:
     st.stop()
 
 if not incidents:
-    st.warning("No incidents found in data/incidents.json.")
+    st.warning("No incidents found for the active dataset.")
     st.stop()
 
 # ---------------------------------------------------------------------------
 # Sidebar
 # ---------------------------------------------------------------------------
 
-st.sidebar.header("Incident")
+st.sidebar.header("Selected Incident")
 ordered_incidents = sorted(incidents, key=_cause_sort_key)
-incident_options = {f"{inc['title']} ({inc['incident_id']})": inc["incident_id"] for inc in ordered_incidents}
-selected_label = st.sidebar.selectbox("Select an incident", list(incident_options.keys()))
-selected_incident_id = incident_options[selected_label]
-
-st.sidebar.header("Options")
-use_llm_toggle = st.sidebar.toggle(
-    "Use live Gemini for Q&A if API key is available",
-    value=bool(GEMINI_API_KEY),
-    disabled=not bool(GEMINI_API_KEY),
-    help="Gemini explains the selected evidence pack. It does not detect anomalies.",
+incident_options = {build_short_incident_label(inc): inc["incident_id"] for inc in ordered_incidents}
+selected_label = st.sidebar.selectbox(
+    "Incident", list(incident_options.keys()), label_visibility="collapsed"
 )
-if not GEMINI_API_KEY:
-    st.sidebar.caption("No GEMINI_API_KEY detected — Q&A and diagnosis will use the rule-based fallback.")
+selected_incident_id = incident_options[selected_label]
+st.sidebar.caption("This selection updates Diagnosis, Evidence, and Ask Jerry. Overview remains global.")
+
+with st.sidebar.expander("Advanced"):
+    use_llm_toggle = st.toggle(
+        "Use live Gemini for Q&A if API key is available",
+        value=bool(GEMINI_API_KEY),
+        disabled=not bool(GEMINI_API_KEY),
+        help="Gemini explains the selected evidence pack. It does not detect anomalies.",
+    )
+    if not GEMINI_API_KEY:
+        st.caption("No GEMINI_API_KEY detected — using rule-based fallback.")
+
+st.sidebar.divider()
+if st.session_state.get("active_dataset") == "uploaded":
+    if st.sidebar.button("Reset to built-in demo", type="secondary"):
+        _reset_session_dataset_state()
+        st.session_state.active_dataset = "default"
+        st.session_state.pipeline_status = _built_in_pipeline_status()
+        st.rerun()
+if st.sidebar.button("Reset to start", type="secondary"):
+    _reset_session_dataset_state()
+    st.session_state.stage = "landing"
+    st.session_state.active_dataset = None
+    st.session_state.pipeline_status = None
+    st.rerun()
 
 # ---------------------------------------------------------------------------
 # Shared lookups for the selected incident
 # ---------------------------------------------------------------------------
 
 incident = next(inc for inc in incidents if inc["incident_id"] == selected_incident_id)
-diagnosis = diagnoses_by_id.get(selected_incident_id)
-diagnosis = st.session_state.get(f"diagnosis::{selected_incident_id}", diagnosis)
+
+precomputed_diagnosis = diagnoses_by_id.get(selected_incident_id)
+fresh_diagnosis = st.session_state.get(f"diagnosis::{selected_incident_id}")
+diagnosis = fresh_diagnosis or precomputed_diagnosis
+diagnosis_is_precomputed = diagnosis is not None and fresh_diagnosis is None
 
 try:
-    evidence_pack = get_evidence_pack(selected_incident_id)
+    evidence_pack = get_evidence_pack(selected_incident_id, paths["evidence_packs"])
 except ValueError:
     evidence_pack = None
 
@@ -361,32 +777,40 @@ except ValueError:
 # ---------------------------------------------------------------------------
 
 tab_overview, tab_diagnosis, tab_evidence, tab_copilot, tab_architecture = st.tabs(
-    ["Overview", "Diagnosis", "Evidence", "Analyst Copilot", "Architecture"]
+    ["Overview", "Diagnosis", "Evidence", "Ask Jerry", "Architecture"]
 )
 
 # --- Overview ---------------------------------------------------------------
 
 with tab_overview:
-    recall = detection_summary.get("ground_truth_recall", {})
-    promo_entry = next((r for r in injected_vs_detected if r.get("ground_truth_id") == "PROMO_001"), None)
+    st.header("Global monitoring overview")
+    st.caption(
+        "This view summarizes detected incidents across the active dataset. The sidebar "
+        "selection updates Diagnosis, Evidence, and Ask Jerry."
+    )
+
+    pipeline_status = st.session_state.get("pipeline_status")
+    if pipeline_status:
+        render_pipeline_status(pipeline_status)
+        st.divider()
 
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric(
         "Total incidents",
         detection_summary.get("total_incidents", "n/a"),
-        help="Grouped operational events created from many segment-level anomaly alerts.",
+        help="Grouped operational events created from segment-level alerts.",
     )
     col2.metric(
         "High severity incidents",
         detection_summary.get("incidents_by_severity", {}).get("high", 0),
-        help="Incidents that require immediate risk or operations review.",
+        help="Incidents requiring immediate risk or operations review.",
     )
     col3.metric(
         "Injected anomalies detected",
-        f"{recall.get('detected', 'n/a')}/{recall.get('total_gt_non_promo', 'n/a')} ({recall.get('recall_pct', 'n/a')}%)",
+        _recall_display(detection_summary),
         help=(
-            "Synthetic labelled incidents recovered by the detection layer. "
-            "This is POC validation, not real production recall."
+            "Available for the built-in labelled demo only. Uploaded files may show n/a "
+            "unless ground truth is provided."
         ),
     )
     col4.metric(
@@ -394,17 +818,10 @@ with tab_overview:
         f"{detection_summary.get('total_segment_anomalies', 'n/a')} → {detection_summary.get('total_incidents', 'n/a')}",
         help="Raw segment-level anomaly records grouped into fewer analyst-friendly incidents.",
     )
-    with col5:
-        st.caption("Promo false-positive check")
-        if promo_entry:
-            kind, label = PROMO_STATUS_LABELS.get(promo_entry["status"], ("info", promo_entry["status"]))
-            getattr(st, kind)(label)
-        else:
-            st.info("No promo ground-truth entry found.")
-
-    st.caption(
-        f"{detection_summary.get('total_segment_anomalies', 'many')} segment-level alerts are grouped into "
-        f"{detection_summary.get('total_incidents', 'a handful of')} incidents to reduce alert noise."
+    col5.metric(
+        "Gemini status",
+        "Live" if GEMINI_API_KEY else "Fallback",
+        help="Jerry/Gemini explains selected evidence. It does not detect anomalies.",
     )
 
     st.divider()
@@ -414,6 +831,8 @@ with tab_overview:
 # --- Diagnosis ---------------------------------------------------------------
 
 with tab_diagnosis:
+    st.header("Reviewing selected incident")
+
     if diagnosis is None:
         st.info(
             "No pre-computed diagnosis for this incident yet. You can generate one now, "
@@ -421,16 +840,23 @@ with tab_diagnosis:
         )
         if st.button("Generate diagnosis now"):
             with st.spinner("Diagnosing..."):
-                diagnosis = diagnose_incident(selected_incident_id, use_llm=use_llm_toggle)
+                diagnosis = diagnose_incident(
+                    selected_incident_id, use_llm=use_llm_toggle, evidence_pack_path=paths["evidence_packs"]
+                )
             st.session_state[f"diagnosis::{selected_incident_id}"] = diagnosis
+            diagnosis_is_precomputed = False
 
     if diagnosis:
-        source_key = diagnosis.get("source", "fallback")
-        source_label = SOURCE_DISPLAY.get(source_key, source_key)
+        if diagnosis_is_precomputed:
+            source_label, source_key = "Precomputed", "precomputed"
+        else:
+            source_key = diagnosis.get("source", "fallback")
+            source_label = "Gemini live" if source_key == "gemini" else "Fallback"
         severity = (incident.get("severity") or "").lower()
         scope = incident.get("affected_scope", {})
 
         with st.container(border=True):
+            st.caption(build_short_incident_label(incident))
             st.subheader(incident["title"])
             c1, c2, c3 = st.columns(3)
             with c1:
@@ -452,11 +878,6 @@ with tab_diagnosis:
                 f"mccs={', '.join(scope.get('mccs', []))} | "
                 f"channels={', '.join(scope.get('channels', []))} | "
                 f"auth_types={', '.join(scope.get('auth_types', []))}"
-            )
-            st.caption(
-                f"Status: {_humanize(incident.get('status', ''))} | "
-                f"Affected segments: {incident.get('affected_segment_count', 'n/a')} | "
-                f"Ground truth match: {incident.get('ground_truth_match') or 'none'}"
             )
             if diagnosis.get("fallback_reason"):
                 st.caption(f"Fallback reason: {diagnosis['fallback_reason']}")
@@ -497,27 +918,26 @@ with tab_diagnosis:
         st.divider()
 
         verifier_warnings = diagnosis.get("verifier_warnings", [])
-        st.caption(
-            "Numeric verifier: checks whether generated numeric claims are supported by the evidence pack.",
-        )
         if verifier_warnings:
-            st.subheader("Verifier Warnings")
-            for w in verifier_warnings:
-                st.warning(w)
+            with st.expander("Grounding check"):
+                st.caption("Checks whether generated numeric claims are supported by the evidence pack.")
+                for w in verifier_warnings:
+                    st.write(w)
         else:
-            st.caption("No unsupported numeric claims detected.")
+            st.caption("Grounding check: no unsupported numeric claims detected.")
 
 # --- Evidence ----------------------------------------------------------------
 
 with tab_evidence:
+    st.header("Evidence used for this diagnosis")
+    st.caption(
+        "These are computed aggregates. Jerry can explain these facts but does not inspect "
+        "raw transactions."
+    )
+
     if not evidence_pack:
         st.error(f"No evidence pack found for {selected_incident_id}.")
     else:
-        st.caption(
-            "Evidence pack: a compact JSON summary of computed facts passed to Gemini. "
-            "Raw transactions are not sent to the LLM."
-        )
-
         st.subheader("Primary Metric Summary")
         pms = evidence_pack.get("primary_metric_summary", {})
         if pms:
@@ -570,62 +990,86 @@ with tab_evidence:
         with st.expander("Raw evidence JSON", expanded=False):
             st.json(evidence_pack)
 
-# --- Analyst Copilot -----------------------------------------------------------
+# --- Ask Jerry -----------------------------------------------------------------
 
 with tab_copilot:
-    st.header("Ask the incident copilot")
-    st.info(
-        "This chat is intentionally scoped to the selected incident evidence pack. It does not answer "
-        "general app documentation questions. For system design, use the Architecture tab or README."
-    )
+    st.header("Ask Jerry")
+    st.caption(f"Scoped to {build_short_incident_label(incident)} — evidence-only, no general app questions.")
 
     if "chat_histories" not in st.session_state:
         st.session_state.chat_histories = {}
-
-    if st.button("Clear chat for this incident"):
-        st.session_state.chat_histories[selected_incident_id] = []
-
     chat_history = st.session_state.chat_histories.setdefault(selected_incident_id, [])
 
     quick_questions = QUICK_QUESTIONS.get(incident.get("candidate_cause_flag", ""), DEFAULT_QUICK_QUESTIONS)
-    st.caption("Quick questions")
-    quick_cols = st.columns(len(quick_questions))
-    pending_question = None
-    for col, question_text in zip(quick_cols, quick_questions):
-        if col.button(question_text, key=f"quick::{selected_incident_id}::{question_text}"):
-            pending_question = question_text
 
-    if not chat_history:
+    # A container reserves the "top" slot for the whole transcript (intro, quick
+    # questions, history, and — on a new turn — the freshly appended user +
+    # assistant messages, including the thinking spinner while it's computed).
+    # The input form is declared AFTER this container, so it always renders
+    # below it. Re-opening this same container later to append a new turn
+    # keeps it inside the reserved top slot — above the input — in
+    # chronological order, never below the input until the next rerun.
+    #
+    # A form + text_input is used instead of st.chat_input deliberately: inside
+    # a tab, chat_input has no special "pin to page bottom" behavior (that only
+    # applies at the script's root), so it is just another inline element like
+    # any other. A form gives the same guarantee explicitly and unambiguously,
+    # rather than relying on that pinning behavior not being needed here.
+    transcript = st.container()
+
+    with transcript:
         with st.chat_message("assistant"):
-            st.write("Ask me about this incident's root cause, evidence, controls, or recommended actions.")
+            st.write(JERRY_INTRO)
 
-    for message in chat_history:
-        with st.chat_message(message["role"]):
-            if message["role"] == "assistant":
-                _render_assistant_message(
-                    message["content"], message.get("source"), message.get("verifier_warnings", [])
-                )
-            else:
-                st.write(message["content"])
+        quick_cols = st.columns(len(quick_questions))
+        pending_question = None
+        for col, question_text in zip(quick_cols, quick_questions):
+            if col.button(question_text, key=f"quick::{selected_incident_id}::{question_text}"):
+                pending_question = question_text
 
-    chat_input_question = st.chat_input("Ask about this incident, e.g., Which decline codes drove this?")
-    user_question = pending_question or chat_input_question
+        for message in chat_history:
+            with st.chat_message(message["role"]):
+                if message["role"] == "assistant":
+                    _render_assistant_message(
+                        message["content"], message.get("source"), message.get("verifier_warnings", [])
+                    )
+                else:
+                    st.write(message["content"])
+
+    with st.form(key=f"ask_jerry_form::{selected_incident_id}", clear_on_submit=True, border=False):
+        input_col, send_col = st.columns([5, 1])
+        with input_col:
+            typed_question = st.text_input(
+                "Ask Jerry about this incident",
+                label_visibility="collapsed",
+                placeholder="Ask Jerry about this incident…",
+            )
+        with send_col:
+            submitted = st.form_submit_button("Send", width="stretch")
+
+    user_question = pending_question or (typed_question.strip() if submitted and typed_question else None)
 
     if user_question:
         chat_history.append({"role": "user", "content": user_question})
-        with st.chat_message("user"):
-            st.write(user_question)
 
-        with st.chat_message("assistant"):
-            if _is_general_app_question(user_question):
-                answer, source_label, verifier_warnings = GENERAL_APP_GUARD_REPLY, None, []
-            else:
-                with st.spinner("Answering from the evidence pack..."):
-                    qa_result = answer_question(selected_incident_id, user_question, use_llm=use_llm_toggle)
-                answer = qa_result["answer"]
-                source_label = "Gemini" if qa_result.get("source") == "gemini" else "fallback"
-                verifier_warnings = qa_result.get("verifier_warnings", [])
-            _render_assistant_message(answer, source_label, verifier_warnings)
+        with transcript:
+            with st.chat_message("user"):
+                st.write(user_question)
+            with st.chat_message("assistant"):
+                if _is_general_app_question(user_question):
+                    answer, source_label, verifier_warnings = GENERAL_APP_GUARD_REPLY, None, []
+                else:
+                    with st.spinner("Jerry is checking the evidence..."):
+                        qa_result = answer_question(
+                            selected_incident_id,
+                            user_question,
+                            use_llm=use_llm_toggle,
+                            evidence_pack_path=paths["evidence_packs"],
+                        )
+                    answer = qa_result["answer"]
+                    source_label = "Gemini" if qa_result.get("source") == "gemini" else "fallback"
+                    verifier_warnings = qa_result.get("verifier_warnings", [])
+                _render_assistant_message(answer, source_label, verifier_warnings)
 
         chat_history.append({
             "role": "assistant",
@@ -634,21 +1078,25 @@ with tab_copilot:
             "verifier_warnings": verifier_warnings,
         })
 
+    if st.button("Clear chat for this incident", type="secondary"):
+        st.session_state.chat_histories[selected_incident_id] = []
+        st.rerun()
+
 # --- Architecture --------------------------------------------------------------
 
 with tab_architecture:
-    st.subheader("Code detects. Gemini explains.")
-    st.write("Synthetic Data → Detection → Incident Grouping → Evidence Pack → Gemini Diagnosis → Grounded Q&A")
+    st.subheader("Code detects. Jerry explains.")
+    st.write("Data → Detection → Incident Grouping → Evidence Pack → Gemini Diagnosis → Ask Jerry")
 
     st.divider()
 
     col_a, col_b = st.columns(2)
     with col_a:
         st.markdown("**Python**")
-        st.caption("Data generation, detection, grouping, evidence, and numeric verification.")
+        st.caption("Data loading/generation, validation, anomaly detection, grouping, evidence pack generation, numeric verification.")
     with col_b:
-        st.markdown("**Gemini**")
-        st.caption("Diagnosis and follow-up answers using the selected evidence only.")
+        st.markdown("**Jerry / Gemini**")
+        st.caption("Plain-language diagnosis and follow-up answers using selected evidence only.")
 
     st.divider()
 
@@ -658,7 +1106,7 @@ with tab_architecture:
         "- LLM receives structured evidence packs.\n"
         "- Root causes are constrained.\n"
         "- Numeric claims are checked.\n"
-        "- Fallback works if Gemini fails.\n"
+        "- Fallback exists if Gemini fails.\n"
         "- If evidence is insufficient, the assistant should say so."
     )
 

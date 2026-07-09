@@ -20,6 +20,7 @@ import json
 import os
 import sys
 from collections import defaultdict
+from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -794,6 +795,41 @@ def _build_detection_summary(
             "The UI, evidence pack, and demo operate on incident-level records. "
             "Segment-level records are retained in anomalies.json for drill-down and proof."
         ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Callable pipeline wrapper (Upload Demo Dataset mode)
+# ---------------------------------------------------------------------------
+
+def run_detection_pipeline(df: pd.DataFrame, ground_truth: Optional[list] = None) -> dict:
+    """
+    Run the same detection -> incident-grouping sequence as main() below,
+    over an in-memory dataframe, and return the computed results without
+    writing anything to disk. Reuses the exact same helper functions main()
+    calls; no detection thresholds, scoring math, or grouping logic is
+    duplicated or altered here.
+
+    ground_truth: pass parsed ground_truth.json records to also compute the
+    injected-vs-detected proof table and recall stats (used by the default
+    demo). Omit (None) for uploaded data with no known ground truth —
+    injected_vs_detected comes back empty and recall stats are zeroed;
+    callers should render that as "n/a" rather than a real 0/0 recall.
+    """
+    flagged = _compute_flagged_points(df)
+    raw_windows = _group_into_windows(flagged)
+    windows = _apply_persistence(raw_windows)
+    windows = [_enrich_window(w, df) for w in windows]
+    anomalies = _assign_candidate_causes(windows, df)
+    incidents = _build_incidents(anomalies)
+    ivd = _build_ivd(incidents, ground_truth) if ground_truth else []
+    summary = _build_detection_summary(anomalies, incidents, ivd)
+
+    return {
+        "anomalies": anomalies,
+        "incidents": incidents,
+        "injected_vs_detected": ivd,
+        "detection_summary": summary,
     }
 
 

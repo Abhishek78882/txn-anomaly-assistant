@@ -56,8 +56,8 @@ def load_evidence_packs(path: Optional[str] = None) -> list[dict]:
         return json.load(f)
 
 
-def get_evidence_pack(incident_id: str) -> dict:
-    for pack in load_evidence_packs():
+def get_evidence_pack(incident_id: str, path: Optional[str] = None) -> dict:
+    for pack in load_evidence_packs(path):
         if pack["incident_id"] == incident_id:
             return pack
     raise ValueError(f"No evidence pack found for incident_id={incident_id!r}")
@@ -273,8 +273,8 @@ def verify_diagnosis_against_evidence(diagnosis: dict, evidence_pack: dict) -> l
 # Public API
 # ---------------------------------------------------------------------------
 
-def diagnose_incident(incident_id: str, use_llm: bool = True) -> dict:
-    pack = get_evidence_pack(incident_id)
+def diagnose_incident(incident_id: str, use_llm: bool = True, evidence_pack_path: Optional[str] = None) -> dict:
+    pack = get_evidence_pack(incident_id, evidence_pack_path)
 
     if use_llm and GEMINI_API_KEY:
         try:
@@ -293,8 +293,10 @@ def diagnose_incident(incident_id: str, use_llm: bool = True) -> dict:
     return diagnosis
 
 
-def answer_question(incident_id: str, question: str, use_llm: bool = True) -> dict:
-    pack = get_evidence_pack(incident_id)
+def answer_question(
+    incident_id: str, question: str, use_llm: bool = True, evidence_pack_path: Optional[str] = None
+) -> dict:
+    pack = get_evidence_pack(incident_id, evidence_pack_path)
 
     fallback_reason = None
     if use_llm and GEMINI_API_KEY:

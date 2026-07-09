@@ -14,9 +14,13 @@ import pandas as pd
 from src.config import DECLINE_CODES, TRANSACTIONS_PATH
 
 # ---------------------------------------------------------------------------
-# Module-level cache — avoids re-loading 145K-row parquet on every call
+# Module-level cache — avoids re-loading 145K-row parquet on every call.
+# Keyed by resolved path so switching between the default dataset and an
+# uploaded one (a different path) correctly reloads instead of silently
+# returning the other dataset's stale, cached frame.
 # ---------------------------------------------------------------------------
 _df_cache: Optional[pd.DataFrame] = None
+_df_cache_path: Optional[str] = None
 
 SEGMENT_COLS = ["mcc", "country", "channel", "card_present_flag", "auth_type"]
 
@@ -84,19 +88,26 @@ def add_derived_columns(df: pd.DataFrame) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 def load_transactions(path: Optional[str] = None) -> pd.DataFrame:
-    """Load transactions parquet, add derived columns, cache in memory."""
-    global _df_cache
-    if _df_cache is None:
-        _df_cache = pd.read_parquet(path or TRANSACTIONS_PATH)
+    """Load transactions parquet, add derived columns, cache in memory.
+    Cache is invalidated automatically when a different path is requested
+    than the one currently cached (e.g. switching from the default dataset
+    to an uploaded one), so callers don't need to remember to invalidate."""
+    global _df_cache, _df_cache_path
+    resolved_path = path or TRANSACTIONS_PATH
+    if _df_cache is None or _df_cache_path != resolved_path:
+        _df_cache = pd.read_parquet(resolved_path)
         _df_cache = add_derived_columns(_df_cache)
         _df_cache["timestamp"] = pd.to_datetime(_df_cache["timestamp"])
+        _df_cache_path = resolved_path
     return _df_cache
 
 
 def invalidate_cache() -> None:
-    """Force reload on next load_transactions call (useful in tests)."""
-    global _df_cache
+    """Force reload on next load_transactions call (useful in tests, or to
+    explicitly drop a previous dataset from memory)."""
+    global _df_cache, _df_cache_path
     _df_cache = None
+    _df_cache_path = None
 
 
 def filter_df(df: pd.DataFrame, filters: Optional[dict]) -> pd.DataFrame:

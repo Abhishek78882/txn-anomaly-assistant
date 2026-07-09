@@ -336,3 +336,19 @@ EVIDENCE_PACKS_PATH        = "data/evidence_packs.json"
 DIAGNOSES_PATH             = "data/diagnoses.json"
 SAMPLE_QA_PATH             = "data/sample_qa.json"
 DEFAULT_GEMINI_MODEL       = "gemini-2.5-flash"
+
+# ---------------------------------------------------------------------------
+# Upload Demo Dataset mode — separate output paths so an uploaded run never
+# overwrites the default demo's committed data/*.json / transactions.parquet.
+# ---------------------------------------------------------------------------
+UPLOAD_DIR                       = "data/upload_demo"
+UPLOAD_TRANSACTIONS_PATH         = "data/upload_demo/transactions.parquet"
+UPLOAD_ANOMALIES_PATH            = "data/upload_demo/anomalies.json"
+UPLOAD_INCIDENTS_PATH            = "data/upload_demo/incidents.json"
+UPLOAD_INJECTED_VS_DETECTED_PATH = "data/upload_demo/injected_vs_detected.json"
+UPLOAD_DETECTION_SUMMARY_PATH    = "data/upload_demo/detection_summary.json"
+UPLOAD_EVIDENCE_PACKS_PATH       = "data/upload_demo/evidence_packs.json"
+
+# Prepared, committed sample file for the "Upload demo dataset" flow — the
+# exact hourly aggregate schema, exported from the default transactions.parquet.
+DEMO_UPLOAD_CSV_PATH             = "data/demo_upload_transactions.csv"
