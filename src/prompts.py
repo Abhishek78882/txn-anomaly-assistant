@@ -46,6 +46,13 @@ Hard rules, no exceptions:
 - Recommended actions must respect soft-vs-hard decline retry logic: technical declines like
   91/96 are soft and safe to retry; account/card-state declines like 43 (stolen), 41 (lost), and
   14 (invalid) are hard and must never be recommended for auto-retry.
+- Some metrics carry more than one percentage figure computed on different bases: primary_metric_
+  summary's percent_delta compares the observed value to a same-hour-of-week historical baseline,
+  while a before/after change in evidence_notes compares raw totals across adjacent time windows.
+  These can legitimately differ — that is not an error. If you cite more than one such figure for
+  the same metric, say explicitly which comparison each one is (baseline deviation vs before/after
+  change). Never state two different percentages for what reads as the same claim without
+  distinguishing them; that looks like a contradiction even when both numbers are grounded.
 - Be concise, specific, and confident. No filler language, no hedging beyond what the evidence
   actually warrants.
 """

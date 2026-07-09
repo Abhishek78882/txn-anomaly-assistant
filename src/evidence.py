@@ -398,13 +398,26 @@ def build_control_comparison(
 # ---------------------------------------------------------------------------
 
 def _pct_change_note(before: dict, during: dict, metric: str, label: str) -> Optional[str]:
+    """
+    Percent change here compares the during-window RAW TOTAL to the immediately preceding
+    before-window total of equal length — a different basis from primary_metric_summary's
+    percent_delta, which compares the observed value to a same-hour-of-week historical
+    baseline. The two bases can legitimately produce different percentages for the same
+    metric; the note says so explicitly so a reader (or the LLM) never mistakes them for
+    the same figure or for one contradicting the other.
+    """
     b = before.get(metric) if isinstance(before, dict) else None
     d = during.get(metric) if isinstance(during, dict) else None
     if not isinstance(b, (int, float)) or not isinstance(d, (int, float)) or b == 0:
         return None
     pct = (d - b) / abs(b) * 100
     direction = "increased" if pct > 0 else "decreased"
-    return f"{label} {direction} {abs(pct):.1f}% during the incident window vs the preceding comparable period."
+    return (
+        f"{label} {direction} {abs(pct):.1f}% comparing the during-window total to the immediately "
+        "preceding before-window total of equal length. This before/after comparison is a different "
+        "basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week "
+        "historical baseline) — the two can legitimately differ and are not a contradiction."
+    )
 
 
 def build_evidence_notes(incident: dict, bda: dict, decline_evidence: dict, ivd_entry: Optional[dict]) -> list[str]:

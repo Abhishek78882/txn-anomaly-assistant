@@ -319,36 +319,46 @@ SOURCE_BADGE_COLOR = {"gemini": "green", "fallback": "gray", "precomputed": "gra
 
 QUICK_QUESTIONS = {
     "issuer_processor_outage": [
-        "Why is this likely an issuer processor outage?",
-        "Which decline codes drove this incident?",
+        "Why is this an outage?",
+        "Which decline codes drove it?",
         "How broad was the impact?",
-        "What should operations do next?",
+        "What should ops check?",
     ],
     "card_testing_fraud_attack": [
-        "Why is this likely card testing fraud?",
+        "Why card testing?",
         "Which MCC was targeted?",
-        "Did volume and fraud move together?",
-        "What should fraud ops review next?",
+        "Did volume and fraud move?",
+        "What should fraud ops review?",
     ],
     "three_ds_failure": [
-        "Why is this likely a 3DS issue and not a general outage?",
-        "Which control segments stayed stable?",
-        "What evidence points to authentication failure?",
-        "What should the issuer check next?",
+        "Why 3DS, not outage?",
+        "Which controls stayed stable?",
+        "What points to auth failure?",
+        "What should issuer check?",
     ],
     "benign_volume_spike": [
-        "Why was this not treated as high severity?",
-        "Did fraud move with the volume spike?",
-        "What makes this look benign?",
+        "Why not high severity?",
+        "Did fraud increase?",
+        "Why does this look benign?",
     ],
 }
 
 DEFAULT_QUICK_QUESTIONS = [
-    "What changed during this incident?",
-    "Which metrics moved most?",
-    "What evidence supports the diagnosis?",
-    "What should the analyst check next?",
+    "What changed?",
+    "Which metrics moved?",
+    "What supports this?",
+    "What should analyst check?",
 ]
+
+CHIP_UNIT_CHARS = 6  # rough chars-per-width-unit used to size suggestion chips
+
+
+def _chip_column_ratios(labels: list, total_units: int = 30) -> list:
+    """Narrow, text-proportional column widths plus a trailing spacer, so
+    st.columns doesn't stretch short chip labels across the full tab width."""
+    ratios = [max(2, len(label) // CHIP_UNIT_CHARS + 1) for label in labels]
+    spacer = max(total_units - sum(ratios), 2)
+    return ratios + [spacer]
 
 JERRY_INTRO = (
     "Hi, I'm Jerry. I can help you understand this selected incident using only its evidence pack. "
@@ -386,8 +396,8 @@ def _render_assistant_message(content: str, source: Optional[str], verifier_warn
     if source:
         st.caption(f"Source: {source}")
     if verifier_warnings:
-        with st.expander("Grounding check"):
-            st.caption("Checks whether generated numeric claims are supported by the evidence pack.")
+        with st.expander(f"Grounding check ({len(verifier_warnings)})", expanded=True):
+            st.caption("Checks whether generated numeric claims are supported by, and consistent with, the evidence pack.")
             for w in verifier_warnings:
                 st.write(w)
 
@@ -626,16 +636,16 @@ def render_upload_screen() -> None:
     if sample_available:
         sample_col1, sample_col2 = st.columns(2)
         with sample_col1:
-            use_sample = st.button("Use the prepared demo CSV included with the repo")
+            use_sample = st.button("Use the prepared quick demo CSV included with the repo")
         with sample_col2:
             st.download_button(
-                "Download sample schema CSV",
+                "Download quick demo CSV",
                 data=cached_sample_csv_bytes(DEMO_UPLOAD_CSV_PATH),
-                file_name="demo_upload_transactions.csv",
+                file_name="demo_upload_transactions_quick.csv",
                 mime="text/csv",
             )
 
-    st.caption("Running the full detection pipeline can take a few minutes for the complete demo dataset.")
+    st.caption("Use the prepared quick demo CSV for a faster live run.")
     run_clicked = st.button("Validate and run detection", type="primary")
 
     if run_clicked or use_sample:
@@ -929,12 +939,12 @@ with tab_diagnosis:
 
         verifier_warnings = diagnosis.get("verifier_warnings", [])
         if verifier_warnings:
-            with st.expander("Grounding check"):
-                st.caption("Checks whether generated numeric claims are supported by the evidence pack.")
+            with st.expander(f"Grounding check ({len(verifier_warnings)})", expanded=True):
+                st.caption("Checks whether generated numeric claims are supported by, and consistent with, the evidence pack.")
                 for w in verifier_warnings:
                     st.write(w)
         else:
-            st.caption("Grounding check: no unsupported numeric claims detected.")
+            st.caption("Grounding check: no unsupported or inconsistent numeric claims detected.")
 
 # --- Evidence ----------------------------------------------------------------
 
@@ -1031,11 +1041,15 @@ with tab_copilot:
         with st.chat_message("assistant"):
             st.write(JERRY_INTRO)
 
-        quick_cols = st.columns(len(quick_questions))
         pending_question = None
-        for col, question_text in zip(quick_cols, quick_questions):
-            if col.button(question_text, key=f"quick::{selected_incident_id}::{question_text}"):
-                pending_question = question_text
+        if not chat_history:
+            st.caption("Suggested questions")
+            quick_cols = st.columns(_chip_column_ratios(quick_questions), gap="small")
+            for col, question_text in zip(quick_cols, quick_questions):
+                if col.button(
+                    question_text, key=f"quick::{selected_incident_id}::{question_text}", type="tertiary"
+                ):
+                    pending_question = question_text
 
         for message in chat_history:
             with st.chat_message(message["role"]):

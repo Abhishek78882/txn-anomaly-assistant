@@ -262,11 +262,80 @@ def _unsupported_numeric_claims(text: str, evidence_pack: dict) -> list[str]:
     return warnings
 
 
+# Some metrics carry two independently-computed, differently-based percentages in the
+# same evidence pack: primary_metric_summary.percent_delta (observed vs the same-hour-
+# of-week baseline) and a before/after percent change derivable from before_during_after
+# totals (see evidence.py's _pct_change_note). Both are individually grounded, so
+# _unsupported_numeric_claims lets either one through on its own — but citing both for
+# the same metric, in the same narrative, is easy to misread as a contradiction (this is
+# exactly what happened for I-002: 299.87% vs 485.5% for txn_count). This check flags
+# that co-occurrence so a reviewer can confirm each figure is attributed to its own
+# basis. An earlier version tried to suppress the note when the text already contained
+# "baseline"/"preceding period"-style language, but that keyword is not reliably tied to
+# the two specific numbers in question — e.g. I-002's own control_comparison text says
+# unrelated MCCs "remained near baseline," which would have silently suppressed the very
+# warning this check exists to catch. A false negative here is worse than an occasional
+# false positive on an already well-labeled diagnosis, so the note always fires when both
+# bases are cited; it is phrased as a confirm-this note, not an accusation of an error.
+_BASIS_AGREEMENT_TOLERANCE_PCT = 2.0   # skip if the two bases are already this close
+_MENTION_MATCH_TOLERANCE_PCT   = 1.0   # fuzzy match a text number against a computed basis
+
+
+def _dual_basis_percent_conflicts(text: str, evidence_pack: dict) -> list[str]:
+    primary = evidence_pack.get("primary_metric_summary") or {}
+    bda = evidence_pack.get("before_during_after") or {}
+    before, during = bda.get("before"), bda.get("during")
+    if not isinstance(before, dict) or not isinstance(during, dict):
+        return []
+
+    mentioned = set()
+    for tok in _extract_numbers(text):
+        try:
+            mentioned.add(float(tok))
+        except ValueError:
+            pass
+
+    def mentions(value: float) -> bool:
+        return any(abs(value - m) <= _MENTION_MATCH_TOLERANCE_PCT for m in mentioned)
+
+    warnings = []
+    for metric, stats in primary.items():
+        baseline_pct = stats.get("percent_delta")
+        b, d = before.get(metric), during.get(metric)
+        if (
+            baseline_pct is None
+            or not isinstance(b, (int, float))
+            or not isinstance(d, (int, float))
+            or b == 0
+        ):
+            continue
+
+        before_after_pct = (d - b) / abs(b) * 100
+        if abs(before_after_pct - baseline_pct) < _BASIS_AGREEMENT_TOLERANCE_PCT:
+            continue  # the two bases already roughly agree — nothing to disambiguate
+
+        if mentions(baseline_pct) and mentions(before_after_pct):
+            warnings.append(
+                f"Note: '{metric}' is cited with two different evidence-pack percentages computed on "
+                f"different bases — {baseline_pct:.1f}% (observed vs the same-hour-of-week baseline, "
+                f"primary_metric_summary) and {before_after_pct:.1f}% (before-window vs during-window "
+                "totals, before_during_after). Both are individually grounded; confirm the diagnosis "
+                "attributes each to its own basis rather than presenting them as the same claim."
+            )
+    return warnings
+
+
+def verify_text_against_evidence(text: str, evidence_pack: dict) -> list[str]:
+    warnings = _unsupported_numeric_claims(text, evidence_pack)
+    warnings.extend(_dual_basis_percent_conflicts(text, evidence_pack))
+    return warnings
+
+
 def verify_diagnosis_against_evidence(diagnosis: dict, evidence_pack: dict) -> list[str]:
     texts = [str(diagnosis.get("executive_summary", ""))]
     for field in ("key_evidence", "recommended_actions", "assumptions", "limitations"):
         texts.extend(str(item) for item in (diagnosis.get(field) or []))
-    return _unsupported_numeric_claims(" ".join(texts), evidence_pack)
+    return verify_text_against_evidence(" ".join(texts), evidence_pack)
 
 
 # ---------------------------------------------------------------------------
@@ -320,7 +389,7 @@ def answer_question(
     }
     if fallback_reason:
         result["fallback_reason"] = fallback_reason
-    result["verifier_warnings"] = _unsupported_numeric_claims(answer, pack)
+    result["verifier_warnings"] = verify_text_against_evidence(answer, pack)
     return result
 
 

@@ -351,4 +351,8 @@ UPLOAD_EVIDENCE_PACKS_PATH       = "data/upload_demo/evidence_packs.json"
 
 # Prepared, committed sample file for the "Upload demo dataset" flow — the
 # exact hourly aggregate schema, exported from the default transactions.parquet.
-DEMO_UPLOAD_CSV_PATH             = "data/demo_upload_transactions.csv"
+# Quick variant: a ~27-segment, full-56-day-history subset (~36k rows) that
+# preserves all 4 injected scenarios (outage, card-testing fraud, 3DS/ACS
+# failure, benign promo spike) for a live pipeline run in under a minute,
+# instead of the multi-minute run the full 108-segment/145k-row CSV needs.
+DEMO_UPLOAD_CSV_PATH             = "data/demo_upload_transactions_quick.csv"

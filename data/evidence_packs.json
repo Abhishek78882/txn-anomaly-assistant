@@ -654,9 +654,9 @@
     ],
     "evidence_notes": [
       "technical decline codes dominate the incident window (84.9% of declines).",
-      "Transaction volume increased 189.6% during the incident window vs the preceding comparable period.",
-      "Approval rate decreased 54.9% during the incident window vs the preceding comparable period.",
-      "Fraud rate (bps) decreased 63.9% during the incident window vs the preceding comparable period.",
+      "Transaction volume increased 189.6% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Approval rate decreased 54.9% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Fraud rate (bps) decreased 63.9% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
       "Technical decline codes spiked simultaneously across nearly all segments, consistent with a shared infrastructure failure rather than a localized cause."
     ],
     "data_limitations": [
@@ -1155,9 +1155,9 @@
     ],
     "evidence_notes": [
       "risk_fraud decline codes dominate the incident window (70.3% of declines).",
-      "Transaction volume increased 485.5% during the incident window vs the preceding comparable period.",
-      "Approval rate decreased 65.0% during the incident window vs the preceding comparable period.",
-      "Fraud rate (bps) increased 57.9% during the incident window vs the preceding comparable period.",
+      "Transaction volume increased 485.5% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Approval rate decreased 65.0% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Fraud rate (bps) increased 57.9% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
       "Fraud and risk-decline signals rose together with transaction volume, consistent with a card-testing pattern rather than an outage."
     ],
     "data_limitations": [
@@ -1516,9 +1516,9 @@
     ],
     "evidence_notes": [
       "risk_fraud decline codes dominate the incident window (45.8% of declines).",
-      "Transaction volume increased 606.5% during the incident window vs the preceding comparable period.",
-      "Approval rate decreased 0.2% during the incident window vs the preceding comparable period.",
-      "Fraud rate (bps) decreased 100.0% during the incident window vs the preceding comparable period.",
+      "Transaction volume increased 606.5% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Approval rate decreased 0.2% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Fraud rate (bps) decreased 100.0% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
       "Volume increased without approval-rate or fraud-rate deterioration, consistent with a benign promotional spike."
     ],
     "data_limitations": [
@@ -2015,9 +2015,9 @@
     ],
     "evidence_notes": [
       "risk_fraud decline codes dominate the incident window (83.2% of declines).",
-      "Transaction volume increased 131.6% during the incident window vs the preceding comparable period.",
-      "Approval rate decreased 29.8% during the incident window vs the preceding comparable period.",
-      "Fraud rate (bps) decreased 100.0% during the incident window vs the preceding comparable period.",
+      "Transaction volume increased 131.6% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Approval rate decreased 29.8% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Fraud rate (bps) decreased 100.0% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
       "Detected window is narrower than the injected window because persistence and magnitude gates trim weaker edge hours.",
       "Approval-rate deterioration is isolated to the ecom 3DS cohort in the affected country; non-3DS and POS traffic in the same country stayed comparatively stable."
     ],
@@ -2595,9 +2595,9 @@
     ],
     "evidence_notes": [
       "risk_fraud decline codes dominate the incident window (49.6% of declines).",
-      "Transaction volume increased 60.0% during the incident window vs the preceding comparable period.",
-      "Approval rate decreased 1.5% during the incident window vs the preceding comparable period.",
-      "Fraud rate (bps) increased 4.6% during the incident window vs the preceding comparable period.",
+      "Transaction volume increased 60.0% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Approval rate decreased 1.5% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
+      "Fraud rate (bps) increased 4.6% comparing the during-window total to the immediately preceding before-window total of equal length. This before/after comparison is a different basis from primary_metric_summary's percent_delta (observed value vs the same-hour-of-week historical baseline) \u2014 the two can legitimately differ and are not a contradiction.",
       "These signals were not concentrated enough in time or segment to match a known root-cause pattern; retained for transparency, not prioritized for demo diagnosis."
     ],
     "data_limitations": [
