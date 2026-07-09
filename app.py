@@ -839,12 +839,22 @@ with tab_diagnosis:
             "grounded only in this incident's evidence pack."
         )
         if st.button("Generate diagnosis now"):
-            with st.spinner("Diagnosing..."):
-                diagnosis = diagnose_incident(
-                    selected_incident_id, use_llm=use_llm_toggle, evidence_pack_path=paths["evidence_packs"]
-                )
-            st.session_state[f"diagnosis::{selected_incident_id}"] = diagnosis
-            diagnosis_is_precomputed = False
+            try:
+                with st.spinner("Diagnosing..."):
+                    fresh_diagnosis = diagnose_incident(
+                        selected_incident_id, use_llm=use_llm_toggle, evidence_pack_path=paths["evidence_packs"]
+                    )
+                st.session_state[f"diagnosis::{selected_incident_id}"] = fresh_diagnosis
+                # Rerun immediately so the shared diagnosis/diagnosis_is_precomputed
+                # lookup above (computed from session_state before the tabs render)
+                # picks up the fresh result on a clean pass. Without this, the info
+                # box and button above would stay on screen alongside the newly
+                # generated diagnosis until some unrelated interaction reran the
+                # script, since Streamlit doesn't retroactively remove elements
+                # already rendered earlier in the same run.
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Diagnosis generation failed: {exc}")
 
     if diagnosis:
         if diagnosis_is_precomputed:
