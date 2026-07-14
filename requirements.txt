@@ -4,3 +4,6 @@ pyarrow
 google-genai
 python-dotenv
 streamlit
+fastapi
+uvicorn
+python-multipart
