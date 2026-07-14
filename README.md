@@ -81,6 +81,26 @@ python -m src.llm_diagnosis    # data/diagnoses.json, sample_qa.json
 
 `src.llm_diagnosis` uses live Gemini calls if `GEMINI_API_KEY` is set and falls back to rule-based output otherwise. Both modes are safe to run.
 
+## Frontend API (`api.py`)
+
+`api.py` is a thin FastAPI wrapper (~225 lines) added for the separate `riskline-frontend`
+(Next.js) repo. It contains no detection/evidence/diagnosis logic — every endpoint reads a
+`data/*.json` file as-is or calls an existing `src/` function directly. `src/`, `app.py`, and
+the Streamlit app above are all unchanged by it.
+
+Run it with:
+
+```
+uvicorn api:app --reload --port 8000
+```
+
+It exposes `/api/health`, `/api/overview`, `/api/incidents`, `/api/incidents/{id}/evidence`,
+`/api/incidents/{id}/diagnosis`, `POST /api/incidents/{id}/diagnose`, `POST /api/incidents/{id}/ask`,
+and `POST /api/upload` — the same read endpoints accept a `?dataset=built_in|upload` param to pick
+between the committed demo data and a live-uploaded run. Requires `fastapi`, `uvicorn`, and
+`python-multipart` (already in `requirements.txt`); reads `GEMINI_API_KEY`/`GEMINI_MODEL` from the
+same `.env` as the Streamlit app.
+
 ## Deployment
 
 Recommended: Streamlit Community Cloud. In the app's settings, set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) as Streamlit secrets. **Do not commit `.env`.**
