@@ -42,9 +42,17 @@ _allowed_origins = ["http://localhost:3000"]
 if os.environ.get("FRONTEND_ORIGIN"):
     _allowed_origins.append(os.environ["FRONTEND_ORIGIN"])
 
+# FRONTEND_ORIGIN only covers one exact string (production). Vercel preview
+# deployments each get a unique per-deploy subdomain
+# (riskline-frontend-<hash>-<team>.vercel.app), so they need a pattern match
+# instead of an exact one. Scoped to this project's own preview subdomains,
+# not all of vercel.app.
+_PREVIEW_ORIGIN_REGEX = r"^https://riskline-frontend(-[a-zA-Z0-9]+)*\.vercel\.app$"
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
+    allow_origin_regex=_PREVIEW_ORIGIN_REGEX,
     allow_methods=["*"],
     allow_headers=["*"],
 )
